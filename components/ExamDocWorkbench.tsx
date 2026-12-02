@@ -1090,13 +1090,13 @@ export default function ExamDocWorkbench({
                     key={preset.id}
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className={`min-h-[44px] px-3 py-2 rounded-[12px] text-xs font-semibold border transition-all flex items-center gap-2 ${
+                    className={`min-h-[44px] w-full sm:w-auto px-3 py-2 rounded-[12px] text-xs font-semibold border transition-all flex items-center justify-between sm:justify-start gap-2 ${
                       isSelected
                         ? "bg-[#2864E8] text-white border-[#2864E8] shadow-2xs"
                         : "bg-[#F5F7FA] text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
                     }`}
                   >
-                    <span className="text-left">{preset.label}</span>
+                    <span className="text-left break-words min-w-0">{preset.label}</span>
                     <span
                       className={`px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
                         isSelected
@@ -1186,13 +1186,16 @@ export default function ExamDocWorkbench({
                 <div className="w-11 h-11 rounded-[12px] bg-[#2864E8] text-white flex items-center justify-center shadow-2xs shrink-0">
                   <Upload className="w-5 h-5" />
                 </div>
-                <div className="min-w-0 flex-1 break-words whitespace-normal">
-                  <div className="text-sm sm:text-base font-bold text-[#0F172A] break-words">
+                <div className="min-w-0 flex-1 whitespace-normal">
+                  <div className="text-sm sm:text-base font-bold text-[#0F172A]">
                     Tap to Upload Passport Photo
                   </div>
-                  <div className="text-xs text-[#64748B] mt-0.5 break-words whitespace-normal">
-                    Supports JPG, PNG, WebP, HEIC • Active:{" "}
-                    <span className="font-semibold text-[#2864E8] break-words">{uploadedPhotoName}</span>
+                  <div className="text-xs text-[#64748B] mt-0.5">
+                    Supports JPG, PNG, WebP, HEIC
+                  </div>
+                  <div className="text-xs text-[#64748B] mt-0.5 truncate max-w-full">
+                    Active:{" "}
+                    <span className="font-semibold text-[#2864E8]">{uploadedPhotoName}</span>
                   </div>
                 </div>
               </div>
@@ -1207,7 +1210,7 @@ export default function ExamDocWorkbench({
               />
             </label>
 
-            <div className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
               <span>100% browser-side • Never uploaded</span>
               <button
                 type="button"
@@ -1220,7 +1223,7 @@ export default function ExamDocWorkbench({
                   setPhotoPanY(0);
                   setPhotoRotation(0);
                 }}
-                className="text-xs font-semibold text-[#2864E8] hover:underline py-1"
+                className="text-xs font-semibold text-[#2864E8] hover:underline py-1 min-h-[36px]"
               >
                 Load Sample Demo Photo
               </button>
@@ -1262,7 +1265,7 @@ export default function ExamDocWorkbench({
                         meta: `${packedPhoto.report.sizeKB} KB • ${packedPhoto.report.dpiX} DPI • Portal-Verified JPG`
                       })
                     }
-                    className="min-h-[36px] min-w-[36px] rounded-[10px] border border-[#E2E8F0] bg-[#F5F7FA] hover:bg-slate-200/70 text-[#0F172A] flex items-center justify-center transition"
+                    className="min-h-[44px] min-w-[44px] rounded-[10px] border border-[#E2E8F0] bg-[#F5F7FA] hover:bg-slate-200/70 text-[#0F172A] flex items-center justify-center transition shrink-0"
                     title="Enlarge Preview"
                   >
                     <Maximize2 className="w-4 h-4" />
@@ -1401,13 +1404,13 @@ export default function ExamDocWorkbench({
 
           {/* 3. Print Candidate Name & Date (DOP) Card (Mobile Order 3, Desktop Left Col) */}
           <div className="order-3 lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="min-h-[44px] flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showNameDop}
                   onChange={(e) => setShowNameDop(e.target.checked)}
-                  className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500"
+                  className="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 shrink-0"
                 />
                 <span className="text-sm font-bold text-slate-900">
                   Print Candidate Name &amp; Date (DOP) on Photo
@@ -1714,13 +1717,16 @@ export default function ExamDocWorkbench({
                 <div className="w-11 h-11 rounded-[12px] bg-[#2864E8] text-white flex items-center justify-center shadow-2xs shrink-0">
                   <Upload className="w-5 h-5" />
                 </div>
-                <div className="min-w-0 flex-1 break-words whitespace-normal">
-                  <div className="text-sm sm:text-base font-bold text-[#0F172A] break-words">
+                <div className="min-w-0 flex-1 whitespace-normal">
+                  <div className="text-sm sm:text-base font-bold text-[#0F172A]">
                     Tap to Upload Signature, Thumb or Declaration
                   </div>
-                  <div className="text-xs text-[#64748B] mt-0.5 break-words whitespace-normal">
-                    Turns gray notebook paper pure white • Active:{" "}
-                    <span className="font-semibold text-[#2864E8] break-words">{uploadedSignName}</span>
+                  <div className="text-xs text-[#64748B] mt-0.5">
+                    Turns gray notebook paper pure white
+                  </div>
+                  <div className="text-xs text-[#64748B] mt-0.5 truncate max-w-full">
+                    Active:{" "}
+                    <span className="font-semibold text-[#2864E8]">{uploadedSignName}</span>
                   </div>
                 </div>
               </div>
@@ -1735,7 +1741,7 @@ export default function ExamDocWorkbench({
               />
             </label>
 
-            <div className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
               <span>100% browser-side • Never uploaded</span>
               <button
                 type="button"
@@ -1748,7 +1754,7 @@ export default function ExamDocWorkbench({
                   setSignPanY(0);
                   setSignRotation(0);
                 }}
-                className="text-xs font-semibold text-[#2864E8] hover:underline py-1"
+                className="text-xs font-semibold text-[#2864E8] hover:underline py-1 min-h-[36px]"
               >
                 Load Sample Signature
               </button>
@@ -1787,7 +1793,7 @@ export default function ExamDocWorkbench({
                         meta: `${packedSign.report.sizeKB} KB • ${packedSign.report.dpiX} DPI • Pure White Paper`
                       })
                     }
-                    className="min-h-[36px] min-w-[36px] rounded-[10px] border border-[#E2E8F0] bg-[#F5F7FA] hover:bg-slate-200/70 text-[#0F172A] flex items-center justify-center transition"
+                    className="min-h-[44px] min-w-[44px] rounded-[10px] border border-[#E2E8F0] bg-[#F5F7FA] hover:bg-slate-200/70 text-[#0F172A] flex items-center justify-center transition shrink-0"
                     title="Enlarge Preview"
                   >
                     <Maximize2 className="w-4 h-4" />

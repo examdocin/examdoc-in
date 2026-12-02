@@ -54,6 +54,7 @@ const HOME_SITE_JSON_LD = {
       alternateName: "ExamDoc India",
       url: "https://www.examdoc.in/",
       email: "examdoc.in@gmail.com",
+      sameAs: ["https://www.instagram.com/examdoc/"],
       logo: {
         "@type": "ImageObject",
         url: "https://www.examdoc.in/icon.png",
