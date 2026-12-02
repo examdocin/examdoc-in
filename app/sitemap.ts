@@ -12,6 +12,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9
   }));
 
+  const infoPages: MetadataRoute.Sitemap = [
+    "/about",
+    "/contact",
+    "/privacy-policy",
+    "/terms-of-use"
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.4
+  }));
+
   return [
     {
       url: `${baseUrl}/`,
@@ -19,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1.0
     },
-    ...examEntries
+    ...examEntries,
+    ...infoPages
   ];
 }
