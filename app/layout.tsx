@@ -22,19 +22,20 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.examdoc.in"),
   applicationName: "ExamDoc",
   title: {
-    default: "Free Govt Exam Photo, Signature & PDF Resizer | ExamDoc",
+    default: "ExamDoc — Free Govt Exam Photo, Signature & Doc Scanner",
     template: "%s | ExamDoc"
   },
   description:
-    "Resize SSC, UPSC, IBPS, RRB, NEET & PAN photos (20KB–50KB), signatures (10KB–20KB), and marksheet PDFs (<100KB) 100% privately in your browser.",
+    "Resize SSC, RRB, UPSC, IBPS, NEET & PAN photos, signatures & marksheet PDFs to exact KB & DPI in your browser. 100% free, private, zero upload.",
   keywords: [
-    "ssc photo maker 20kb to 50kb with name and date",
+    "examdoc",
+    "ssc signature resize 6cm x 2cm",
+    "ssc photo maker 20kb to 50kb",
+    "rrb signature resize 30kb to 70kb",
+    "upsc photo resize 75% face with name and date",
+    "doc scanner online for pc and mobile",
+    "passport size photo maker 4x6",
     "marksheet pdf size reducer under 100kb",
-    "nsdl pan photo 213x213 300 dpi",
-    "upsc photo size 350x350 to 1000x1000 pixels",
-    "ibps signature 140x60 10kb to 20kb",
-    "ibps hand written declaration 800x400 50kb to 100kb",
-    "neet photo maker 80% face coverage with name and date",
     "aadhaar front back merge pdf under 100kb"
   ],
   alternates: {
@@ -45,15 +46,15 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "https://www.examdoc.in/",
     siteName: "ExamDoc",
-    title: "Free Govt Exam Photo, Signature & PDF Resizer | ExamDoc",
+    title: "ExamDoc — Free Govt Exam Photo, Signature & Doc Scanner",
     description:
-      "Resize SSC, UPSC, IBPS, RRB, NEET & PAN photos (20KB–50KB), signatures (10KB–20KB), and marksheet PDFs (<100KB) 100% privately in your browser."
+      "Resize SSC, RRB, UPSC, IBPS, NEET & PAN photos, signatures & marksheet PDFs to exact KB & DPI in your browser. 100% free, private, zero upload."
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Govt Exam Photo, Signature & PDF Resizer | ExamDoc",
+    title: "ExamDoc — Free Govt Exam Photo, Signature & Doc Scanner",
     description:
-      "Resize SSC, UPSC, IBPS, RRB, NEET & PAN photos (20KB–50KB), signatures (10KB–20KB), and marksheet PDFs (<100KB) 100% privately in your browser."
+      "Resize SSC, RRB, UPSC, IBPS, NEET & PAN photos, signatures & marksheet PDFs to exact KB & DPI in your browser. 100% free, private, zero upload."
   },
   robots: {
     index: true,
@@ -66,42 +67,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const siteJsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://www.examdoc.in/#website",
-        name: "ExamDoc",
-        alternateName: ["ExamDoc.in", "www.examdoc.in", "ExamDoc India"],
-        url: "https://www.examdoc.in/",
-        publisher: {
-          "@id": "https://www.examdoc.in/#organization"
-        }
-      },
-      {
-        "@type": "Organization",
-        "@id": "https://www.examdoc.in/#organization",
-        name: "ExamDoc",
-        url: "https://www.examdoc.in/",
-        logo: {
-          "@type": "ImageObject",
-          url: "https://www.examdoc.in/icon.png",
-          width: 192,
-          height: 192
-        }
-      }
-    ]
-  };
-
   return (
     <html lang="en-IN" className={`${inter.variable} overflow-x-hidden`}>
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
-        />
-      </head>
       <body
         className={`${inter.className} min-h-screen flex flex-col bg-[#F5F7FA] text-[#0F172A] overflow-x-hidden antialiased`}
       >

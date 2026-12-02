@@ -72,10 +72,17 @@ export default async function ExamSlugPage({ params }: ExamSlugPageProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1 text-xs text-[#64748B]"
+              className="flex flex-wrap items-center gap-1 text-xs text-[#64748B] min-w-0"
             >
               <Link href="/" className="hover:text-[#2864E8] font-medium transition">
-                Home
+                ExamDoc
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+              <Link
+                href="/#all-exams"
+                className="hover:text-[#2864E8] font-medium transition"
+              >
+                {exam.category}
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
               <span className="text-[#2864E8] font-bold truncate">{exam.shortName}</span>
@@ -96,11 +103,15 @@ export default async function ExamSlugPage({ params }: ExamSlugPageProps) {
         </div>
       </section>
 
-      {/* Pre-Configured 6-Tab All-in-One Workbench */}
-      <ExamDocWorkbench initialExamSlug={exam.slug} />
+      {/* Pre-Configured 6-Tab All-in-One Workbench (Inner Page: No Repeated Full Directory Boilerplate) */}
+      <ExamDocWorkbench initialExamSlug={exam.slug} isHomePage={false} />
 
-      {/* Authoritative Spec Table / Mobile Cards, HowTo, Rejection Guide, FAQs & JSON-LD */}
-      <ExamSeoArticle exam={exam} canonicalUrl={canonicalUrl} />
+      {/* Authoritative Spec Table / Mobile Cards, HowTo, Rejection Guide, FAQs, Related Tools & Unified JSON-LD */}
+      <ExamSeoArticle
+        exam={exam}
+        canonicalUrl={canonicalUrl}
+        isHomePage={false}
+      />
     </div>
   );
 }

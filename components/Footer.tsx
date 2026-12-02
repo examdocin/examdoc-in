@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { EXAMS, ExamPreset } from "@/data/exams";
+import { getExamBySlug, ExamPreset } from "@/data/exams";
 import { ShieldCheck, Lock, CheckCircle2, ChevronDown } from "lucide-react";
 
 function formatFooterExamLabel(exam: ExamPreset): string {
@@ -10,19 +10,49 @@ function formatFooterExamLabel(exam: ExamPreset): string {
   return `${exam.shortName} (${exam.minKB}–${exam.maxKB} KB)`;
 }
 
+function pickExamsBySlugs(slugs: string[]): ExamPreset[] {
+  return slugs
+    .map((slug) => getExamBySlug(slug))
+    .filter((item): item is ExamPreset => Boolean(item));
+}
+
 export default function Footer() {
   const categories = [
     {
       title: "SSC, Railway & State PSC Tools",
-      items: EXAMS.slice(0, 6)
+      items: pickExamsBySlugs([
+        "ssc-cgl-photo-resizer-20kb-to-50kb",
+        "ssc-signature-resizer-10kb-to-20kb",
+        "ssc-cgl-signature-resize",
+        "rrb-ntpc-group-d-photo-resizer-30kb-to-70kb",
+        "rrb-ntpc-signature-resize",
+        "uppsc-upsssc-photo-signature-resize",
+        "wbpsc-wbcs-wb-police-photo-signature-resizer"
+      ])
     },
     {
-      title: "IBPS, SBI, NEET & UPSC Tools",
-      items: EXAMS.slice(6, 12)
+      title: "Banking, UPSC & Entrance Exams",
+      items: pickExamsBySlugs([
+        "ibps-sbi-photo-resizer-200x230-20kb-50kb",
+        "ibps-sbi-left-thumb-impression-resizer-20kb-50kb",
+        "ibps-sbi-handwritten-declaration-resizer-800x400-50kb-100kb",
+        "upsc-photo-resizer-350x350-to-1000x1000-name-date",
+        "upsc-photo-75-percent-face-maker",
+        "neet-ug-photo-resizer-80-percent-face-name-date",
+        "cuet-gate-ctet-photo-signature-resize"
+      ])
     },
     {
-      title: "PAN Card, AI Scanner & PDF Tools",
-      items: EXAMS.slice(12, 18)
+      title: "Scanner, Passport, PAN & PDF Tools",
+      items: pickExamsBySlugs([
+        "online-document-scanner-auto-crop-pdf",
+        "doc-scanner-for-pc-laptop",
+        "passport-size-photo-maker-4x6",
+        "passport-photo-chatgpt-prompt",
+        "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer",
+        "marksheet-pdf-size-reducer-under-100kb-200kb",
+        "increase-image-kb-online"
+      ])
     }
   ];
 
@@ -54,7 +84,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* 2. Exam Tool Categories: Expandable Accordions on Mobile (<md), Clean 3 Columns on Desktop (md+) */}
+        {/* 2. Curated Exam Tool Categories: Expandable Accordions on Mobile (<md), Clean 3 Columns on Desktop (md+) */}
         <div className="space-y-2.5 md:space-y-0 md:grid md:grid-cols-3 md:gap-8 pb-8 border-b border-slate-800">
           {categories.map((cat) => (
             <div key={cat.title}>

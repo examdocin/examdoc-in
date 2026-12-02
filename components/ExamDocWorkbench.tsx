@@ -65,9 +65,17 @@ import {
 
 interface ExamDocWorkbenchProps {
   initialExamSlug?: string;
+  isHomePage?: boolean;
 }
 
-type ExamCategoryFilter = "All" | "SSC & RRB" | "Banking" | "NEET & UPSC" | "PAN & PDF";
+type ExamCategoryFilter =
+  | "All"
+  | "SSC & RRB"
+  | "Banking"
+  | "NEET & UPSC"
+  | "State PSC & Police"
+  | "Passport & KB"
+  | "PAN, Scanner & PDF";
 
 function getTodayFormattedDDMMYYYY(): string {
   const now = new Date();
@@ -77,7 +85,10 @@ function getTodayFormattedDDMMYYYY(): string {
   return `${dd}-${mm}-${yyyy}`;
 }
 
-export default function ExamDocWorkbench({ initialExamSlug }: ExamDocWorkbenchProps) {
+export default function ExamDocWorkbench({
+  initialExamSlug,
+  isHomePage = false
+}: ExamDocWorkbenchProps) {
   const currentExam: ExamPreset =
     EXAMS.find((e) => e.slug === initialExamSlug) || EXAMS[0];
 
@@ -864,16 +875,22 @@ export default function ExamDocWorkbench({ initialExamSlug }: ExamDocWorkbenchPr
         : categoryFilter === "SSC & RRB"
           ? exam.slug.includes("ssc") ||
             exam.slug.includes("rrb") ||
-            exam.slug.includes("wbpsc")
+            exam.category === "Railways & Post"
           : categoryFilter === "Banking"
             ? exam.category === "Banking & Insurance"
             : categoryFilter === "NEET & UPSC"
               ? exam.category === "Medical & Engineering" ||
                 exam.slug.includes("upsc")
-              : categoryFilter === "PAN & PDF"
-                ? exam.category === "Identity & PAN" ||
-                  exam.category === "PDF & Marksheet"
-                : true;
+              : categoryFilter === "State PSC & Police"
+                ? exam.category === "State PSC & Police"
+                : categoryFilter === "Passport & KB"
+                  ? exam.slug.includes("passport") ||
+                    exam.slug.includes("increase-image-kb") ||
+                    exam.slug.includes("image-kb-reducer")
+                  : categoryFilter === "PAN, Scanner & PDF"
+                    ? exam.category === "Identity & PAN" ||
+                      exam.category === "PDF & Marksheet"
+                    : true;
 
     if (!matchesCategory) return false;
 
@@ -987,6 +1004,8 @@ export default function ExamDocWorkbench({ initialExamSlug }: ExamDocWorkbenchPr
               { label: "PAN", slug: "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer" },
               { label: "WBPSC", slug: "wbpsc-wbcs-wb-police-photo-signature-resizer" },
               { label: "GDS", slug: "jee-main-cuet-india-post-gds-photo-signature-resizer" },
+              { label: "Doc Scanner", slug: "online-document-scanner-auto-crop-pdf" },
+              { label: "Passport 4×6", slug: "passport-size-photo-maker-4x6" },
               { label: "Marksheet PDF", slug: "marksheet-pdf-size-reducer-under-100kb-200kb" }
             ].map((chip) => {
               const isChipActive = selectedExamSlug === chip.slug;
@@ -1848,7 +1867,15 @@ export default function ExamDocWorkbench({ initialExamSlug }: ExamDocWorkbenchPr
               <div className="flex flex-wrap gap-2">
                 {[
                   {
-                    label: "SSC / NEET Sign (10–20 KB)",
+                    label: "SSC 2026 Sign 6×2cm (472×157)",
+                    w: 472,
+                    h: 157,
+                    min: 10,
+                    max: 20,
+                    d: 200 as const
+                  },
+                  {
+                    label: "SSC / NEET Sign 4×2cm (10–20 KB)",
                     w: 315,
                     h: 157,
                     min: 10,
@@ -2778,99 +2805,111 @@ export default function ExamDocWorkbench({ initialExamSlug }: ExamDocWorkbenchPr
         />
       )}
 
-      {/* Single "All 18 Official Exam Tools" Directory with Search Input + Category Filters */}
-      <div id="all-exams" className="pt-4 scroll-mt-20 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#2864E8] shrink-0" />
-              <span>All 18 Official Exam &amp; Identity Tools</span>
-            </h2>
-            <p className="text-xs text-[#64748B]">
-              Select any official Indian exam or document portal preset.
-            </p>
+      {/* Homepage-Only "All Official Exam Tools" Directory (Prevents Boilerplate Duplication on Inner [slug] Pages) */}
+      {isHomePage && (
+        <div id="all-exams" className="pt-4 scroll-mt-20 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-[#2864E8] shrink-0" />
+                <span>All {EXAMS.length} Official Exam &amp; Identity Tools</span>
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Select any dedicated Indian exam, scanner, passport photo, or document portal preset.
+              </p>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative w-full md:w-72">
+              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={toolSearchQuery}
+                onChange={(e) => setToolSearchQuery(e.target.value)}
+                placeholder="Search SSC, UPSC, IBPS, PAN, PDF..."
+                aria-label="Search official exam tools"
+                className="w-full min-h-[44px] pl-10 pr-3.5 py-2 rounded-[12px] border border-[#E2E8F0] bg-white focus:border-[#2864E8] focus:outline-none text-base sm:text-sm text-[#0F172A] placeholder:text-[#64748B]"
+              />
+            </div>
           </div>
 
-          {/* Search Input */}
-          <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={toolSearchQuery}
-              onChange={(e) => setToolSearchQuery(e.target.value)}
-              placeholder="Search SSC, UPSC, IBPS, PAN, PDF..."
-              aria-label="Search official exam tools"
-              className="w-full min-h-[44px] pl-10 pr-3.5 py-2 rounded-[12px] border border-[#E2E8F0] bg-white focus:border-[#2864E8] focus:outline-none text-base sm:text-sm text-[#0F172A] placeholder:text-[#64748B]"
-            />
-          </div>
-        </div>
-
-        {/* Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-nowrap pb-1">
-          {(["All", "SSC & RRB", "Banking", "NEET & UPSC", "PAN & PDF"] as const).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategoryFilter(cat)}
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-[12px] text-xs font-semibold whitespace-nowrap border transition ${
-                categoryFilter === cat
-                  ? "bg-[#2864E8] text-white border-[#2864E8]"
-                  : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {filteredExams.length === 0 ? (
-          <div className="p-6 text-center rounded-[16px] bg-white border border-[#E2E8F0] text-sm text-[#64748B]">
-            No exam tools matched &ldquo;{toolSearchQuery}&rdquo;.{" "}
-            <button
-              type="button"
-              onClick={() => {
-                setToolSearchQuery("");
-                setCategoryFilter("All");
-              }}
-              className="text-[#2864E8] font-semibold underline ml-1"
-            >
-              Reset filter
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filteredExams.map((exam) => (
-              <Link
-                key={exam.slug}
-                href={`/${exam.slug}`}
-                className="p-4 rounded-[16px] bg-white border border-[#E2E8F0] hover:border-[#2864E8] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition group flex flex-col justify-between min-h-[108px]"
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-nowrap pb-1">
+            {(
+              [
+                "All",
+                "SSC & RRB",
+                "Banking",
+                "NEET & UPSC",
+                "State PSC & Police",
+                "Passport & KB",
+                "PAN, Scanner & PDF"
+              ] as const
+            ).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-[12px] text-xs font-semibold whitespace-nowrap border transition ${
+                  categoryFilter === cat
+                    ? "bg-[#2864E8] text-white border-[#2864E8]"
+                    : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
+                }`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-[#2864E8] group-hover:underline">
-                      {exam.shortName}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#F5F7FA] border border-[#E2E8F0] text-[#0F172A] text-[10px] font-bold shrink-0">
-                      {exam.dpi} DPI
-                    </span>
-                  </div>
-                  <div className="text-xs text-[#64748B] mt-1 line-clamp-1">
-                    {exam.title}
-                  </div>
-                </div>
-                <div className="text-[11px] text-[#64748B] mt-3 pt-2.5 border-t border-[#E2E8F0]/70 flex items-center justify-between">
-                  <span className="font-medium text-[#0F172A]">
-                    {exam.widthPx}×{exam.heightPx} px
-                  </span>
-                  <span className="font-bold text-[#16A34A]">
-                    {exam.minKB}–{exam.maxKB} KB ({exam.format})
-                  </span>
-                </div>
-              </Link>
+                {cat}
+              </button>
             ))}
           </div>
-        )}
-      </div>
+
+          {filteredExams.length === 0 ? (
+            <div className="p-6 text-center rounded-[16px] bg-white border border-[#E2E8F0] text-sm text-[#64748B]">
+              No exam tools matched &ldquo;{toolSearchQuery}&rdquo;.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setToolSearchQuery("");
+                  setCategoryFilter("All");
+                }}
+                className="text-[#2864E8] font-semibold underline ml-1"
+              >
+                Reset filter
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredExams.map((exam) => (
+                <Link
+                  key={exam.slug}
+                  href={`/${exam.slug}`}
+                  className="p-4 rounded-[16px] bg-white border border-[#E2E8F0] hover:border-[#2864E8] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition group flex flex-col justify-between min-h-[108px]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#2864E8] group-hover:underline">
+                        {exam.shortName}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#F5F7FA] border border-[#E2E8F0] text-[#0F172A] text-[10px] font-bold shrink-0">
+                        {exam.dpi} DPI
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#64748B] mt-1 line-clamp-1">
+                      {exam.title}
+                    </div>
+                  </div>
+                  <div className="text-[11px] text-[#64748B] mt-3 pt-2.5 border-t border-[#E2E8F0]/70 flex items-center justify-between">
+                    <span className="font-medium text-[#0F172A]">
+                      {exam.widthPx}×{exam.heightPx} px
+                    </span>
+                    <span className="font-bold text-[#16A34A]">
+                      {exam.minKB}–{exam.maxKB} KB ({exam.format})
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Mobile Sticky Bottom Download Bar (Thumb Zone + Android/iOS Safe-Area Support) */}
       {stickyDownload && (

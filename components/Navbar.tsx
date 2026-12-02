@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { label: "Sign & Thumb", href: "/ssc-signature-resizer-10kb-to-20kb" },
   { label: "Doc Scanner", href: "/online-document-scanner-auto-crop-pdf" },
   { label: "PDF <100KB", href: "/marksheet-pdf-size-reducer-under-100kb-200kb" },
-  { label: "All Exams", href: "#all-exams" }
+  { label: "All Exams", href: "/#all-exams" }
 ];
 
 export default function Navbar() {

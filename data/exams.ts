@@ -1,78 +1,25 @@
-export type ToolTabId =
-  | "photo"
-  | "signature"
-  | "pdf"
-  | "scanner"
-  | "webcam"
-  | "printsheet";
+import {
+  ToolTabId,
+  DocumentPreset,
+  ExamFAQ,
+  ExamHowToStep,
+  ExamPromptTemplate,
+  ExamGuideSection,
+  ExamPreset,
+  ExamSpec
+} from "./examTypes";
+import { EXTRA_EXAMS } from "./extraExams";
 
-export interface DocumentPreset {
-  id: string;
-  label: string;
-  tab: ToolTabId;
-  widthPx: number;
-  heightPx: number;
-  widthCm: string;
-  heightCm: string;
-  minKB: number;
-  maxKB: number;
-  dpi: 200 | 300 | 600;
-  requiresNameDop: boolean;
-  requiresFaceOval: boolean;
-  format: "JPG" | "PDF";
-  notes: string;
-}
-
-export interface ExamFAQ {
-  question: string;
-  answer: string;
-}
-
-export interface ExamHowToStep {
-  name: string;
-  text: string;
-}
-
-export interface ExamPreset {
-  slug: string;
-  shortName: string;
-  title: string;
-  metaTitle: string;
-  metaDescription: string;
-  h1: string;
-  subtitle: string;
-  conductingBody: string;
-  officialPortal: string;
-  category:
-    | "Central Govt"
-    | "Banking & Insurance"
-    | "Medical & Engineering"
-    | "Identity & PAN"
-    | "Railways & Post"
-    | "State PSC & Police"
-    | "PDF & Marksheet";
-  defaultTab: ToolTabId;
-  widthPx: number;
-  heightPx: number;
-  widthCm: string;
-  heightCm: string;
-  minKB: number;
-  maxKB: number;
-  dpi: 200 | 300 | 600;
-  requiresNameDop: boolean;
-  requiresFaceOval: boolean;
-  format: "JPG" | "PDF";
-  guidelines: string[];
-  keywords: string[];
-  presets: DocumentPreset[];
-  declarationText?: string;
-  rejectionReasons: string[];
-  howToSteps: ExamHowToStep[];
-  faqs: ExamFAQ[];
-  updatedYear: string;
-}
-
-export type ExamSpec = ExamPreset;
+export type {
+  ToolTabId,
+  DocumentPreset,
+  ExamFAQ,
+  ExamHowToStep,
+  ExamPromptTemplate,
+  ExamGuideSection,
+  ExamPreset,
+  ExamSpec
+};
 
 export const OFFICIAL_DECLARATIONS: Record<
   string,
@@ -100,13 +47,13 @@ export const OFFICIAL_DECLARATIONS: Record<
   }
 };
 
-export const EXAMS: ExamPreset[] = [
+const BASE_EXAMS: ExamPreset[] = [
   // 1. SSC CGL / CHSL / GD / MTS Photo 20-50KB
   {
     slug: "ssc-cgl-photo-resizer-20kb-to-50kb",
     shortName: "SSC CGL / GD Photo (20-50KB)",
     title: "SSC CGL, CHSL, GD & MTS Photo Maker (20KB-50KB, 3.5x4.5cm, Name & Date)",
-    metaTitle: "SSC Photo Maker 20KB to 50KB with Name & Date (3.5x4.5 cm, 200 DPI) | ssc.gov.in",
+    metaTitle: "SSC Photo Maker 20–50KB with Name & Date (2026)",
     metaDescription:
       "Resize SSC CGL, CHSL, GD, MTS passport photo to exact 20KB-50KB (275x354 px / 3.5x4.5 cm, 200 DPI) with optional Name & Date of Photo (DOP) plaque and SSC Live Webcam.",
     h1: "SSC CGL, CHSL, GD & MTS Photo Maker (20KB to 50KB) with Name & Date",
@@ -219,6 +166,14 @@ export const EXAMS: ExamPreset[] = [
           "Images sent via WhatsApp are encoded as Google WebP even if the filename ends in .jpg. ExamDoc converts raw pixels into a true baseline JPEG (0xFFD8FFE0) with an injected 200 DPI JFIF APP0 header."
       }
     ],
+    relatedSlugs: [
+      "ssc-signature-resizer-10kb-to-20kb",
+      "ssc-cgl-signature-resize",
+      "ssc-gd-photo-signature-resize",
+      "ssc-chsl-signature-resize",
+      "ssc-mts-signature-resize",
+      "ssc-doc-scanner-online"
+    ],
     updatedYear: "2026"
   },
 
@@ -226,20 +181,20 @@ export const EXAMS: ExamPreset[] = [
   {
     slug: "ssc-signature-resizer-10kb-to-20kb",
     shortName: "SSC Signature (10-20KB)",
-    title: "SSC Signature Resizer 10KB to 20KB (4.0x2.0 cm / 315x157 px, Pure White Paper)",
-    metaTitle: "SSC Signature Resizer 10KB to 20KB (4cm x 2cm, 200 DPI) & Gray Paper Whitener",
+    title: "SSC Signature Resize 6cm x 2cm & 4cm x 2cm (10–20KB, Pure White Paper)",
+    metaTitle: "SSC Signature Resize 6cm x 2cm (10–20KB, 2026)",
     metaDescription:
-      "Resize SSC CGL, CHSL, GD, MTS signature to exact 10KB-20KB (4.0 x 2.0 cm / 315x157 px, 200 DPI). Adaptive luminance thresholding bleaches gray mobile paper to pure white.",
-    h1: "SSC Signature Resizer (10KB to 20KB, 4.0×2.0 cm) + Gray Paper Whitener",
+      "Crop & resize SSC signature to 6cm x 2cm (472x157 px) or 4cm x 2cm (315x157 px, 10–20KB, 200 DPI) online free. Auto white background for CGL, CHSL, GD & MTS.",
+    h1: "SSC Signature Resize 6cm × 2cm & 4cm × 2cm (10–20KB) Online",
     subtitle:
-      "Turns dark or shadowed smartphone photos of notebook signatures into crisp pure-white (#FFFFFF) 315×157 px JPEGs strictly locked between 10KB and 20KB.",
+      "Turns dark or shadowed smartphone photos of notebook signatures into crisp pure-white (#FFFFFF) 6cm × 2cm or 4cm × 2cm JPEGs strictly locked between 10KB and 20KB.",
     conductingBody: "Staff Selection Commission (SSC)",
     officialPortal: "https://ssc.gov.in",
     category: "Central Govt",
     defaultTab: "signature",
-    widthPx: 315,
+    widthPx: 472,
     heightPx: 157,
-    widthCm: "4.0 cm",
+    widthCm: "6.0 cm",
     heightCm: "2.0 cm",
     minKB: 10,
     maxKB: 20,
@@ -248,21 +203,37 @@ export const EXAMS: ExamPreset[] = [
     requiresFaceOval: false,
     format: "JPG",
     guidelines: [
-      "Dimensions must be 4.0 cm (width) × 2.0 cm (height) = 315 × 157 pixels at 200 DPI.",
-      "File size must be strictly between 10 KB and 20 KB in JPG/JPEG format.",
-      "Sign in running hand with black or dark blue ink on pure white unruled paper.",
-      "Never sign in ALL BLOCK CAPITAL letters."
+      "2026 Updated SSC Signature Rule: 6.0 cm (width) × 2.0 cm (height) = 472 × 157 pixels at 200 DPI (4.0 cm × 2.0 cm = 315 × 157 px legacy preset also included).",
+      "File size must be strictly between 10 KB and 20 KB in baseline JPG/JPEG format.",
+      "Sign horizontally in running hand with black or dark blue ink on pure white unruled paper.",
+      "Never sign in ALL BLOCK CAPITAL letters and avoid miniature signatures."
     ],
     keywords: [
+      "ssc signature resize 6cm x 2cm",
       "ssc signature resizer 10kb to 20kb",
-      "ssc signature size 4cm x 2cm in pixels",
-      "remove gray background from signature for ssc",
-      "increase signature size from 5kb to 15kb for ssc"
+      "ssc signature resizer sarkari result",
+      "ssc sign 10 to 20 kb kaise kare"
     ],
     presets: [
       {
+        id: "ssc-sign-6x2-2026",
+        label: "SSC 2026 Signature 6×2 cm (472×157 px, 10–20KB)",
+        tab: "signature",
+        widthPx: 472,
+        heightPx: 157,
+        widthCm: "6.0 cm",
+        heightCm: "2.0 cm",
+        minKB: 10,
+        maxKB: 20,
+        dpi: 200,
+        requiresNameDop: false,
+        requiresFaceOval: false,
+        format: "JPG",
+        notes: "2026 SSC horizontal 6cm × 2cm specification on pure white paper, 10KB to 20KB."
+      },
+      {
         id: "ssc-sign-10-20",
-        label: "SSC Signature (315×157 px, 10-20KB)",
+        label: "SSC Legacy Signature 4×2 cm (315×157 px, 10–20KB)",
         tab: "signature",
         widthPx: 315,
         heightPx: 157,
@@ -274,11 +245,11 @@ export const EXAMS: ExamPreset[] = [
         requiresNameDop: false,
         requiresFaceOval: false,
         format: "JPG",
-        notes: "Running handwriting on pure white background, 10KB to 20KB."
+        notes: "Classic 4cm × 2cm running handwriting on pure white background, 10KB to 20KB."
       },
       {
         id: "ssc-photo-20-50",
-        label: "SSC Passport Photo (275×354 px, 20-50KB)",
+        label: "SSC Passport Photo (275×354 px, 20–50KB)",
         tab: "photo",
         widthPx: 275,
         heightPx: 354,
@@ -317,7 +288,20 @@ export const EXAMS: ExamPreset[] = [
         question: "Why does my SSC signature become only 6KB after cropping to 4cm x 2cm?",
         answer:
           "Because a pure white 315x157 image has very little entropy, standard JPEG encoders compress it to 5KB-7KB, which SSC rejects ('File size must be at least 10KB'). ExamDoc pads the JPEG container safely before 0xFFD9 so it always lands at 14KB-17KB."
+      },
+      {
+        question: "SSC signature 6cm x 2cm (10KB to 20KB) mobile se kaise banaye?",
+        answer:
+          "Safed unruled paper par black ya blue pen se running hand sign karein aur photo upload karein. ExamDoc par 6×2 cm (472×157 px) preset select karein — gray background white ho jayega aur file size exact 10–20 KB (200 DPI) mein ready milega."
       }
+    ],
+    relatedSlugs: [
+      "ssc-cgl-signature-resize",
+      "ssc-chsl-signature-resize",
+      "ssc-mts-signature-resize",
+      "ssc-gd-photo-signature-resize",
+      "ssc-cgl-photo-resizer-20kb-to-50kb",
+      "ssc-doc-scanner-online"
     ],
     updatedYear: "2026"
   },
@@ -327,7 +311,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "rrb-ntpc-group-d-photo-resizer-30kb-to-70kb",
     shortName: "RRB NTPC Photo (30-70KB)",
     title: "Railway RRB NTPC, Group D, ALP & JE Photo Resizer (30KB-70KB, 200 DPI)",
-    metaTitle: "Railway RRB Photo Resizer 30KB to 70KB (3.5x4.5 cm, 200 DPI) | rrbapply.gov.in",
+    metaTitle: "RRB Photo & Signature Size Converter (30–70KB)",
     metaDescription:
       "Resize Railway Recruitment Board (RRB NTPC, Group D, ALP, Technician, JE) passport photo to exact 30KB-70KB (3.5x4.5 cm / 275x354 px, 200 DPI) with white background boost.",
     h1: "Railway RRB (NTPC, Group D, ALP, JE) Photo Maker (30KB to 70KB)",
@@ -419,6 +403,14 @@ export const EXAMS: ExamPreset[] = [
           "SSC allows 20KB-50KB, whereas Railway RRB mandates a minimum of 30KB (30KB to 70KB). ExamDoc automatically boosts your 275x354 photo into the 42KB-55KB sweet spot."
       }
     ],
+    relatedSlugs: [
+      "rrb-railway-signature-resizer-30kb-to-70kb",
+      "rrb-ntpc-signature-resize",
+      "rrb-group-d-signature-resize",
+      "rrb-alp-photo-signature-resize",
+      "increase-image-kb-online",
+      "passport-size-photo-maker-4x6"
+    ],
     updatedYear: "2026"
   },
 
@@ -427,7 +419,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "rrb-railway-signature-resizer-30kb-to-70kb",
     shortName: "RRB Signature (30-70KB)",
     title: "Railway RRB Signature Resizer 30KB to 70KB (315x157 px, Safe Byte Booster)",
-    metaTitle: "RRB Signature Resizer 30KB to 70KB (4cm x 2cm, 200 DPI) | Increase Signature KB",
+    metaTitle: "RRB Signature Resize 30KB–70KB + KB Booster",
     metaDescription:
       "Resize and boost Railway RRB NTPC, Group D, ALP, JE signature to exact 30KB-70KB (315x157 px, 200 DPI) with pure white background bleaching and safe EOI byte padding.",
     h1: "Railway RRB Signature Resizer & KB Booster (30KB to 70KB)",
@@ -513,6 +505,14 @@ export const EXAMS: ExamPreset[] = [
           "ExamDoc keeps your exact 315x157 pixel dimensions and injects a standards-compliant JPEG COM metadata block right before the 0xFFD9 EOI marker so the file weighs ~48KB and passes rrbapply.gov.in validation."
       }
     ],
+    relatedSlugs: [
+      "rrb-ntpc-signature-resize",
+      "rrb-group-d-signature-resize",
+      "rrb-alp-photo-signature-resize",
+      "rrb-ntpc-group-d-photo-resizer-30kb-to-70kb",
+      "increase-image-kb-online",
+      "ssc-signature-resizer-10kb-to-20kb"
+    ],
     updatedYear: "2026"
   },
 
@@ -521,7 +521,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "ibps-sbi-photo-resizer-200x230-20kb-50kb",
     shortName: "IBPS / SBI Photo (20-50KB)",
     title: "IBPS & SBI PO / Clerk Photo Resizer (200x230 Pixels, 20KB-50KB, 200 DPI)",
-    metaTitle: "IBPS & SBI Photo Resizer 200x230 Pixels (20KB to 50KB, 200 DPI) + 140x60 Signature",
+    metaTitle: "IBPS & SBI Photo (200x230) & Sign Resizer",
     metaDescription:
       "Resize IBPS PO, Clerk, SO, RRB & SBI passport photo to exact 200x230 pixels (4.5x3.5 cm, 20KB-50KB, 200 DPI) and signature to 140x60 pixels (10KB-20KB).",
     h1: "IBPS & SBI PO / Clerk Photo Resizer (200×230 px, 20KB–50KB) & Signature (140×60 px)",
@@ -607,6 +607,14 @@ export const EXAMS: ExamPreset[] = [
           "140x60 pixels is a very small canvas (8,400 pixels). ExamDoc uses safe JPEG COM byte padding before 0xFFD9 so your 140x60 signature lands cleanly at ~15KB (inside 10KB-20KB)."
       }
     ],
+    relatedSlugs: [
+      "ibps-sbi-left-thumb-impression-resizer-20kb-50kb",
+      "ibps-sbi-handwritten-declaration-resizer-800x400-50kb-100kb",
+      "increase-image-kb-online",
+      "image-kb-reducer-20kb-50kb",
+      "ssc-cgl-photo-resizer-20kb-to-50kb",
+      "marksheet-pdf-size-reducer-under-100kb-200kb"
+    ],
     updatedYear: "2026"
   },
 
@@ -615,7 +623,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "ibps-sbi-left-thumb-impression-resizer-20kb-50kb",
     shortName: "IBPS Left Thumb (20-50KB)",
     title: "IBPS & SBI Left Thumb Impression Resizer (240x240 px, 20KB-50KB, 200 DPI)",
-    metaTitle: "IBPS Left Thumb Impression Size Resizer 20KB to 50KB (240x240 px / 3x3 cm)",
+    metaTitle: "IBPS & SBI Left Thumb Impression Resizer 20–50KB",
     metaDescription:
       "Resize and enhance IBPS PO, Clerk, RRB & SBI Left Thumb Impression to exact 240x240 pixels (3cm x 3cm, 20KB-50KB, 200 DPI). Enhances blue or black stamp pad ink ridges on pure white paper.",
     h1: "IBPS & SBI Left Thumb Impression Resizer & Ridge Enhancer (20KB–50KB)",
@@ -687,8 +695,55 @@ export const EXAMS: ExamPreset[] = [
       {
         question: "Can I use blue stamp pad ink for IBPS and SBI left thumb impression?",
         answer:
-          "Yes, both black and blue stamp pad ink on white paper are officially accepted by IBPS and SBI. You can even toggle between Natural, Jet Black, and Royal Blue ink modes in Tab 2."
+          "Yes, both black and blue stamp pad ink on clean white paper are officially accepted by IBPS PO, Clerk, RRB, SO, and SBI portals. Use the 'Blue Ink' or 'Black Ink' toggle in our tool to sharpen fingerprint ridges while whitening the paper."
+      },
+      {
+        question: "What if a candidate does not have a left thumb or it is injured?",
+        answer:
+          "Per official IBPS and SBI notification guidelines, if a candidate does not have a left thumb or it is temporarily injured/bandaged, they may upload their Right Thumb impression. If both thumbs are missing, the impression of any left-hand finger (starting from the forefinger) is permitted."
+      },
+      {
+        question: "IBPS left thumb impression 20 KB se 50 KB mobile se kaise banaye?",
+        answer:
+          "Safed kagaz par blue ya black stamp pad se left thumb lagayein aur mobile se sharp photo click karein. ExamDoc par upload karte hi gray paper pure white ho jata hai aur exact 240×240 px (20–50 KB, 200 DPI) JPG download ke liye taiyar ho jata hai."
+      },
+      {
+        question: "Why does ibps.in reject my 240x240 thumb impression as 'less than 20KB'?",
+        answer:
+          "When a 240×240 px square thumbprint has a clean white background, standard JPEG compressors shrink it to 8–14 KB, triggering IBPS's 20 KB minimum file-size error. ExamDoc automatically guarantees your file lands between 22 KB and 46 KB at 200 DPI."
+      },
+      {
+        question: "How do I prevent smudging when taking a thumb impression at home?",
+        answer:
+          "Tap your left thumb gently on the ink pad once, blot excess ink lightly on a spare scrap sheet, and then press firmly straight down onto unruled white A4 paper without rolling or twisting your thumb."
+      },
+      {
+        question: "Is the same 240x240 thumb impression accepted for SBI PO, SBI Clerk, RBI & LIC?",
+        answer:
+          "Yes, IBPS PO/Clerk/RRB/SO, SBI PO/Junior Associates, RBI Assistant, and LIC AAO all share the identical 240 × 240 pixel (3.0 × 3.0 cm), 20 KB – 50 KB, 200 DPI JPG specification."
       }
+    ],
+    deepGuideSections: [
+      {
+        heading: "Complete IBPS & SBI Left Thumb Impression Specification Guide (2026)",
+        paragraphs: [
+          "Every major Indian banking recruitment portal — including IBPS PO, IBPS Clerk, IBPS RRB Office Assistant, IBPS SO, SBI PO, and SBI Junior Associates — enforces a strict binary validation check on your Left Thumb Impression upload. Unlike regular smartphone photos (which are saved at 72 or 96 DPI and weigh 2–5 MB), the ibps.in and sbi.co.in uploaders verify three simultaneous constraints: exact 240 × 240 pixel (3.0 cm × 3.0 cm) square geometry, 200 DPI JFIF scan metadata, and a file size strictly inside the 20 KB to 50 KB window.",
+          "When students photograph their thumb impression indoors under a tube light or ceiling fan, smartphone cameras introduce a gray shadow gradient across the paper. Uploading an uncleaned gray image causes the biometric ridge lines to look faint on the Admit Card and Verification Sheet. ExamDoc solves this entirely inside your browser using local Adaptive Luminance Thresholding: it removes uneven paper shadows to pure #FFFFFF white while increasing ridge contrast in your choice of Natural, Royal Blue, or Jet Black ink."
+        ]
+      },
+      {
+        heading: "How to Pass Biometric Verification on Exam Day",
+        paragraphs: [
+          "During the Prelims, Mains, and Interview stages, IBPS and SBI exam centers match your live biometric thumb scan against the impression uploaded in your application form. Never use ballpoint pen ink smeared on your thumb or press with excessive downward force that turns the print into a solid ink blot. Always use a clean rubber-stamp ink pad (blue or black), allow the print 10 seconds to dry on plain unruled white paper, photograph it from directly overhead without flash glare, and run it through ExamDoc's 240×240 px (20–50 KB) preset."
+        ]
+      }
+    ],
+    relatedSlugs: [
+      "ibps-sbi-photo-resizer-200x230-20kb-50kb",
+      "ibps-sbi-handwritten-declaration-resizer-800x400-50kb-100kb",
+      "increase-image-kb-online",
+      "ssc-cgl-signature-resize",
+      "online-document-scanner-auto-crop-pdf"
     ],
     updatedYear: "2026"
   },
@@ -698,7 +753,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "ibps-sbi-handwritten-declaration-resizer-800x400-50kb-100kb",
     shortName: "IBPS Declaration (50-100KB)",
     title: "IBPS & SBI Hand-Written Declaration Resizer (800x400 px, 50KB-100KB) + Official Text",
-    metaTitle: "IBPS Hand Written Declaration Size 50KB to 100KB (800x400 px, 10x5 cm) + Text Format",
+    metaTitle: "IBPS & SBI Handwritten Declaration (50–100KB)",
     metaDescription:
       "Resize IBPS PO, Clerk, SO, RRB & SBI Hand-Written Declaration to exact 800x400 pixels (10cm x 5cm, 50KB-100KB, 200 DPI). Bleach gray mobile paper to pure white and copy official declaration text.",
     h1: "IBPS & SBI Hand-Written Declaration Maker (800×400 px, 50KB–100KB) + Official Text",
@@ -775,6 +830,14 @@ export const EXAMS: ExamPreset[] = [
           "When gray background noise is cleaned to pure #FFFFFF white, JPEG compression often drops an 800x400 image to ~30KB, which fails IBPS's 50KB minimum rule. ExamDoc automatically pads the JPEG before 0xFFD9 so it always lands at ~72KB (strictly within 50KB-100KB)."
       }
     ],
+    relatedSlugs: [
+      "ibps-sbi-left-thumb-impression-resizer-20kb-50kb",
+      "ibps-sbi-photo-resizer-200x230-20kb-50kb",
+      "increase-image-kb-online",
+      "online-document-scanner-auto-crop-pdf",
+      "marksheet-pdf-size-reducer-under-100kb-200kb",
+      "ssc-signature-resizer-10kb-to-20kb"
+    ],
     updatedYear: "2026"
   },
 
@@ -783,7 +846,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "neet-ug-photo-resizer-80-percent-face-name-date",
     shortName: "NEET UG Photo (80% Face)",
     title: "NEET UG Passport Photo Maker (10KB-200KB, 80% Face Guide, Name & Date)",
-    metaTitle: "NEET Photo Maker with Name & Date (80% Face Coverage, 10KB-200KB) | NTA NEET UG",
+    metaTitle: "NEET Photo Maker — 80% Face, Name & Date",
     metaDescription:
       "Create NTA NEET UG Passport Photo (10KB-200KB, 3.5x4.5cm, 300 DPI) with live 80% Face Coverage Oval Guide (ears visible), mandatory Candidate Name & Date of Photo plaque, and Signature (4-30KB).",
     h1: "NEET UG Passport Photo Maker (80% Face Oval + Name & Date Plaque)",
@@ -883,7 +946,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "neet-postcard-size-photo-4x6-inch-resizer",
     shortName: "NEET 4×6 Postcard Photo",
     title: "NEET Postcard Size Photo Maker (4x6 Inch / 1200x1800 px, 50KB-300KB, 300 DPI)",
-    metaTitle: "NEET Postcard Size Photo Converter 4x6 Inch (1200x1800 px, 50KB-300KB) Online",
+    metaTitle: "NEET 4x6 Postcard Photo Maker (50–300KB)",
     metaDescription:
       "Convert your regular passport photo into an NTA NEET 4x6 inch Postcard Size Photo (1200x1800 pixels at 300 DPI, 50KB-300KB) with Name & Date plaque and 80% face coverage.",
     h1: "NEET 4×6 Inch Postcard Size Photo Converter (1200×1800 px, 50KB–300KB)",
@@ -965,7 +1028,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "upsc-photo-resizer-350x350-to-1000x1000-name-date",
     shortName: "UPSC Photo (350×350+)",
     title: "UPSC Photo & Signature Resizer (350x350 to 1000x1000 px, 20KB-300KB, Name & Date)",
-    metaTitle: "UPSC Photo Resizer 350x350 to 1000x1000 Pixels (20KB-300KB) with Name & Date | OTR",
+    metaTitle: "UPSC Photo & Signature Resize Online (2026)",
     metaDescription:
       "Resize UPSC IAS, CSE, NDA, CDS, CAPF photo & signature strictly between 350x350 and 1000x1000 pixels (550x550px optimal, 20KB-300KB) with mandatory Candidate Name & Date of Photo plaque.",
     h1: "UPSC Photo (350×350 to 1000×1000 px) & Signature Resizer with Name & Date",
@@ -1057,6 +1120,14 @@ export const EXAMS: ExamPreset[] = [
           "UPSC checks that BOTH width and height are at least 350 pixels. Our 'UPSC Square Signature (500x500 px)' preset centers your running-hand signature on a pure white 500x500 canvas so it passes validation every single time."
       }
     ],
+    relatedSlugs: [
+      "upsc-photo-with-name-date-maker",
+      "upsc-photo-75-percent-face-maker",
+      "upsc-signature-resize",
+      "aadhaar-card-front-back-merge-pdf-under-100kb-300kb",
+      "uppsc-upsssc-photo-signature-resize",
+      "online-document-scanner-auto-crop-pdf"
+    ],
     updatedYear: "2026"
   },
 
@@ -1065,7 +1136,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "wbpsc-wbcs-wb-police-photo-signature-resizer",
     shortName: "WBPSC / WBCS Photo",
     title: "WBPSC (WBCS, Food SI, Clerkship) & WB Police Photo (20-50KB) & Signature Resizer",
-    metaTitle: "WBPSC WBCS Photo Resizer (3.5x4.5 cm, 20KB-50KB, 200 DPI) & Signature (10KB-20KB)",
+    metaTitle: "WBPSC & WBCS Photo & Signature Resizer (200 DPI)",
     metaDescription:
       "Resize West Bengal PSC (WBCS, Clerkship, Miscellaneous, Food SI) and WBPRB Police Constable/SI Photo (3.5x4.5cm, 20-50KB / 20-100KB, 200 DPI) and Signature (10-20KB / 10-50KB).",
     h1: "WBPSC (WBCS / Clerkship) & WB Police Photo & Signature Resizer (200 DPI)",
@@ -1159,7 +1230,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer",
     shortName: "NSDL / UTI PAN (213×213)",
     title: "NSDL & UTIITSL PAN Card Photo (213x213, 300 DPI) & Signature (600 DPI) Resizer",
-    metaTitle: "NSDL & UTI PAN Photo 213x213 300 DPI (<30KB/<50KB) & Signature 400x200 600 DPI",
+    metaTitle: "NSDL & UTI PAN Photo 213x213 (300 DPI) & Sign",
     metaDescription:
       "Instant NSDL (Protean) & UTIITSL PSA PAN Card Photo (213x213 px, 300 DPI, <30KB), Signature (400x200 px, 600 DPI, <50KB), and Supporting Aadhaar PDF (<300KB).",
     h1: "NSDL & UTIITSL PAN Card Photo (213×213 px, 300 DPI) & Signature (600 DPI) Tool",
@@ -1275,14 +1346,14 @@ export const EXAMS: ExamPreset[] = [
     slug: "marksheet-pdf-size-reducer-under-100kb-200kb",
     shortName: "Marksheet PDF (<100KB)",
     title: "10th & 12th Marksheet PDF Size Reducer Under 100KB / 200KB / 300KB",
-    metaTitle: "Marksheet PDF Size Reducer Under 100KB & 200KB (JPG to PDF Converter for Govt Exams)",
+    metaTitle: "Marksheet PDF Size Reducer Under 100KB & 200KB",
     metaDescription:
       "Convert and compress 10th, 12th, Graduation Marksheet, Caste, EWS & Domicile Certificate photos into a crystal-clear PDF strictly under 100KB, 200KB, or 300KB in your browser.",
     h1: "10th / 12th Marksheet & Certificate PDF Size Reducer (<100KB / <200KB)",
     subtitle:
       "Turn mobile photos of your 10th/12th Marksheet, Caste, EWS, or Domicile Certificate into a sharp, legible PDF-1.4 guaranteed under 100KB, 200KB, or 300KB.",
     conductingBody: "All Central & State Recruitment, Counselling & Scholarship Portals",
-    officialPortal: "https://examdoc.in",
+    officialPortal: "https://www.examdoc.in",
     category: "PDF & Marksheet",
     defaultTab: "pdf",
     widthPx: 1000,
@@ -1373,14 +1444,14 @@ export const EXAMS: ExamPreset[] = [
     slug: "aadhaar-card-front-back-merge-pdf-under-100kb-300kb",
     shortName: "Aadhaar Front+Back PDF (<100KB)",
     title: "Aadhaar Card Front & Back Merge into Single PDF Under 100KB / 300KB",
-    metaTitle: "Aadhaar Card Front and Back Merge PDF Under 100KB & 300KB (100% Private Browser Tool)",
+    metaTitle: "Aadhaar Front & Back Merge PDF (Under 100KB)",
     metaDescription:
       "Combine Aadhaar Card Front and Back photos onto a single A4 page PDF strictly under 100KB or 300KB for UPSC, PAN Card, SSC, and Scholarship portals. 100% private client-side execution.",
     h1: "Aadhaar Card Front & Back Merger into Single PDF (<100KB / <300KB)",
     subtitle:
       "Stacks Aadhaar Front and Back neatly on a single A4 page (or 2 pages) and packs them into a pure client-side PDF-1.4 guaranteed under 100KB or 300KB. Zero server upload.",
     conductingBody: "UPSC, NSDL/UTI PAN, DigiLocker & Govt Exam Portals",
-    officialPortal: "https://examdoc.in",
+    officialPortal: "https://www.examdoc.in",
     category: "Identity & PAN",
     defaultTab: "pdf",
     widthPx: 1000,
@@ -1458,7 +1529,7 @@ export const EXAMS: ExamPreset[] = [
     ],
     faqs: [
       {
-        question: "Is it safe to merge my Aadhaar card on ExamDoc.in?",
+        question: "Is it safe to merge my Aadhaar card on ExamDoc?",
         answer:
           "Yes, 100% safe. ExamDoc has zero backend servers or cloud storage. The entire PDF binary is assembled inside your own device's RAM using JavaScript ArrayBuffers."
       }
@@ -1471,7 +1542,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "jee-main-cuet-india-post-gds-photo-signature-resizer",
     shortName: "JEE Main / India Post GDS",
     title: "JEE Main, CUET & India Post GDS Photo (320x400 / 3.5x4.5cm) & Signature Resizer",
-    metaTitle: "JEE Main & India Post GDS Photo Resizer (10-200KB / 30-100KB, 200 DPI) & Signature",
+    metaTitle: "India Post GDS (320x400) & JEE Photo Resizer",
     metaDescription:
       "Resize NTA JEE Main & CUET Photo (10KB-200KB, 80% face) & Signature (4KB-30KB), plus new India Post GDS Photo (320x400 px, 30KB-100KB, 200 DPI) & Signature (300x120 px, 20KB-100KB).",
     h1: "JEE Main, CUET & India Post GDS Photo, Signature & Certificate PDF Resizer",
@@ -1582,7 +1653,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "online-document-scanner-auto-crop-pdf",
     shortName: "AI Doc Scanner (Auto-Crop)",
     title: "Online Document Scanner — Auto Edge Crop, Magic Color & PDF Under 100KB",
-    metaTitle: "Online Document Scanner Auto Crop & Shadow Remover to PDF (<100KB) | ExamDoc",
+    metaTitle: "Doc Scanner Online Free — Auto Crop to PDF",
     metaDescription:
       "Free CamScanner-grade online document scanner in your browser. Auto-detect 4 corners, flatten perspective, remove mobile shadows with Magic Color, and export PDF under 100KB/300KB.",
     h1: "Online Document Scanner — Auto Edge Crop, Magic Color & Exact-KB PDF",
@@ -1679,6 +1750,14 @@ export const EXAMS: ExamPreset[] = [
           "Our engine models the local background lighting across a smooth illumination surface and divides each pixel channel by the local background light, eliminating shadows while boosting the chroma of blue/purple stamps and signatures."
       }
     ],
+    relatedSlugs: [
+      "doc-scanner-for-pc-laptop",
+      "ssc-doc-scanner-online",
+      "scan-marksheet-to-pdf-under-100kb",
+      "id-card-front-back-scanner-pdf",
+      "marksheet-pdf-size-reducer-under-100kb-200kb",
+      "aadhaar-card-front-back-merge-pdf-under-100kb-300kb"
+    ],
     updatedYear: "2026"
   },
 
@@ -1687,7 +1766,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "scan-marksheet-to-pdf-under-100kb",
     shortName: "Scan Marksheet (<100KB)",
     title: "Scan 10th & 12th Marksheet to PDF Under 100KB (Auto-Crop & Shadow Remover)",
-    metaTitle: "Scan 10th 12th Marksheet to PDF Under 100KB Online (Auto Crop & Clear Text) | ExamDoc",
+    metaTitle: "Scan 10th/12th Marksheet to PDF Under 100KB",
     metaDescription:
       "Scan 10th, 12th & Graduation Marksheets, Caste, EWS & Domicile Certificates with your phone camera, flatten perspective, remove shadows, and save as PDF strictly under 100KB.",
     h1: "Scan 10th / 12th Marksheet & Certificates to PDF Under 100KB",
@@ -1786,7 +1865,7 @@ export const EXAMS: ExamPreset[] = [
     slug: "id-card-front-back-scanner-pdf",
     shortName: "ID Card 2-in-1 Scanner",
     title: "ID Card Front & Back Scanner — Aadhaar, PAN & Voter ID on 1 A4 Page PDF (<100KB)",
-    metaTitle: "ID Card Front and Back Scanner on 1 Page PDF (<100KB / <300KB) | ExamDoc",
+    metaTitle: "ID Card Front & Back Scanner on 1 Page PDF",
     metaDescription:
       "Scan Aadhaar Card, PAN Card, Voter ID, or Driving Licence Front and Back with auto perspective crop and stack both sides onto a single A4 page PDF under 100KB or 300KB.",
     h1: "ID Card 2-in-1 Scanner (Front & Back on Single A4 Page PDF <100KB)",
@@ -1881,8 +1960,44 @@ export const EXAMS: ExamPreset[] = [
   }
 ];
 
+export const EXAMS: ExamPreset[] = [...BASE_EXAMS, ...EXTRA_EXAMS];
 export const EXAM_PRESETS: ExamPreset[] = EXAMS;
 
 export function getExamBySlug(slug: string): ExamPreset | undefined {
   return EXAMS.find((e) => e.slug === slug);
+}
+
+export function getRelatedExams(exam: ExamPreset, limit = 6): ExamPreset[] {
+  const seen = new Set<string>([exam.slug]);
+  const results: ExamPreset[] = [];
+
+  if (exam.relatedSlugs) {
+    for (const slug of exam.relatedSlugs) {
+      if (results.length >= limit) break;
+      if (seen.has(slug)) continue;
+      const match = EXAMS.find((e) => e.slug === slug);
+      if (match) {
+        seen.add(slug);
+        results.push(match);
+      }
+    }
+  }
+
+  for (const candidate of EXAMS) {
+    if (results.length >= limit) break;
+    if (seen.has(candidate.slug)) continue;
+    if (candidate.category === exam.category) {
+      seen.add(candidate.slug);
+      results.push(candidate);
+    }
+  }
+
+  for (const candidate of EXAMS) {
+    if (results.length >= limit) break;
+    if (seen.has(candidate.slug)) continue;
+    seen.add(candidate.slug);
+    results.push(candidate);
+  }
+
+  return results;
 }
