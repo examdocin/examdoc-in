@@ -275,7 +275,8 @@ export async function encodeCompliantJpeg(
   let bestBytes: Uint8Array | null = null;
   let bestQuality = 0.85;
 
-  // Binary search across 9 iterations for JPEG quality
+  // Binary search across up to 9 iterations for JPEG quality (exits early once comfortably in target window)
+  const closeEnoughDelta = Math.max(1024, (maxBytes - minBytes) * 0.25);
   for (let iter = 0; iter < 9; iter++) {
     const mid = (low + high) / 2;
     const raw = await canvasToRawJpegBytes(sourceCanvas, mid);
@@ -290,6 +291,9 @@ export async function encodeCompliantJpeg(
     } else {
       bestBytes = withDpi;
       bestQuality = mid;
+      if (iter >= 3 && Math.abs(withDpi.length - targetBytes) <= closeEnoughDelta) {
+        break;
+      }
       // Narrow closer to targetBytes
       if (withDpi.length > targetBytes) {
         high = mid;

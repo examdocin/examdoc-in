@@ -5,6 +5,9 @@ const nextConfig = {
   compress: true,
   images: {
     unoptimized: true
+  },
+  experimental: {
+    optimizePackageImports: ["lucide-react"]
   }
 };
 

@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { sendGAEvent } from "@next/third-parties/google";
 import {
   Camera,
@@ -16,7 +18,6 @@ import {
   AlertTriangle,
   Copy,
   Check,
-  Sparkles,
   ShieldCheck,
   Trash2,
   ArrowUp,
@@ -28,18 +29,17 @@ import {
   ChevronUp,
   Wand2,
   ScanLine,
-  Search,
   Maximize2,
   X
 } from "lucide-react";
-import DocumentScannerStudio from "./DocumentScannerStudio";
+import InteractivePanZoomBox from "./InteractivePanZoomBox";
+import AllExamsDirectory from "./AllExamsDirectory";
 import {
-  EXAMS,
-  ExamPreset,
+  ExamToolMeta,
   DocumentPreset,
-  ToolTabId,
-  OFFICIAL_DECLARATIONS
-} from "@/data/exams";
+  ToolTabId
+} from "@/data/examTypes";
+import { OFFICIAL_DECLARATIONS } from "@/data/examDeclarations";
 import {
   encodeCompliantJpeg,
   PackedJpegResult
@@ -63,19 +63,104 @@ import {
   createDemoDocumentPages
 } from "@/lib/sampleGenerator";
 
+const DocumentScannerStudio = dynamic(() => import("./DocumentScannerStudio"), {
+  ssr: false,
+  loading: () => (
+    <div className="bg-white rounded-[16px] border border-[#E2E8F0] p-8 text-center text-sm font-semibold text-[#64748B]">
+      Loading Document Scanner...
+    </div>
+  )
+});
+
+export type WorkbenchHubMode =
+  | "photo"
+  | "signature"
+  | "scanner"
+  | "pdf"
+  | "all-exams"
+  | "full";
+
 interface ExamDocWorkbenchProps {
+  exams: ExamToolMeta[];
   initialExamSlug?: string;
   isHomePage?: boolean;
+  hubMode?: WorkbenchHubMode;
 }
 
-type ExamCategoryFilter =
-  | "All"
-  | "SSC & RRB"
-  | "Banking"
-  | "NEET & UPSC"
-  | "State PSC & Police"
-  | "Passport & KB"
-  | "PAN, Scanner & PDF";
+const SCANNER_HANDOFF_KEY = "examdoc_scanner_handoff";
+
+const HUB_ALLOWED_TABS: Record<WorkbenchHubMode, ToolTabId[]> = {
+  photo: ["photo", "webcam", "printsheet"],
+  signature: ["signature"],
+  scanner: ["scanner"],
+  pdf: ["pdf"],
+  "all-exams": [],
+  full: ["photo", "signature", "scanner", "pdf", "webcam", "printsheet"]
+};
+
+const HUB_QUICK_CHIPS: Record<
+  Exclude<WorkbenchHubMode, "all-exams">,
+  { label: string; slug: string }[]
+> = {
+  photo: [
+    { label: "SSC", slug: "ssc-cgl-photo-resizer-20kb-to-50kb" },
+    { label: "UPSC", slug: "upsc-photo-resizer-350x350-to-1000x1000-name-date" },
+    { label: "IBPS", slug: "ibps-sbi-photo-resizer-200x230-20kb-50kb" },
+    { label: "RRB", slug: "rrb-ntpc-group-d-photo-resizer-30kb-to-70kb" },
+    { label: "NEET", slug: "neet-ug-photo-resizer-80-percent-face-name-date" },
+    { label: "NEET 4×6", slug: "neet-postcard-size-photo-4x6-inch-resizer" },
+    { label: "PAN", slug: "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer" },
+    { label: "WBPSC", slug: "wbpsc-wbcs-wb-police-photo-signature-resizer" },
+    { label: "GDS", slug: "jee-main-cuet-india-post-gds-photo-signature-resizer" },
+    { label: "Passport 4×6", slug: "passport-size-photo-maker-4x6" }
+  ],
+  signature: [
+    { label: "SSC Sign (10–20KB)", slug: "ssc-signature-resizer-10kb-to-20kb" },
+    { label: "SSC CGL 6×2cm", slug: "ssc-cgl-signature-resize" },
+    { label: "RRB Sign (30–70KB)", slug: "rrb-railway-signature-resizer-30kb-to-70kb" },
+    { label: "IBPS Left Thumb", slug: "ibps-sbi-left-thumb-impression-resizer-20kb-50kb" },
+    { label: "IBPS Declaration", slug: "ibps-sbi-handwritten-declaration-resizer-800x400-50kb-100kb" },
+    { label: "UPSC Sign", slug: "upsc-signature-resize" },
+    { label: "PAN Sign", slug: "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer" },
+    { label: "WBPSC", slug: "wbpsc-wbcs-wb-police-photo-signature-resizer" },
+    { label: "UPPSC", slug: "uppsc-upsssc-photo-signature-resize" },
+    { label: "KB Booster", slug: "increase-image-kb-online" }
+  ],
+  scanner: [
+    { label: "AI Doc Scanner", slug: "online-document-scanner-auto-crop-pdf" },
+    { label: "Scan Marksheet (<100KB)", slug: "scan-marksheet-to-pdf-under-100kb" },
+    { label: "ID Card 2-in-1", slug: "id-card-front-back-scanner-pdf" },
+    { label: "SSC Doc Scanner", slug: "ssc-doc-scanner-online" },
+    { label: "PC & Laptop Scanner", slug: "doc-scanner-for-pc-laptop" }
+  ],
+  pdf: [
+    { label: "Marksheet PDF (<100KB)", slug: "marksheet-pdf-size-reducer-under-100kb-200kb" },
+    { label: "Aadhaar Front+Back (<100KB)", slug: "aadhaar-card-front-back-merge-pdf-under-100kb-300kb" }
+  ],
+  full: [
+    { label: "SSC", slug: "ssc-cgl-photo-resizer-20kb-to-50kb" },
+    { label: "UPSC", slug: "upsc-photo-resizer-350x350-to-1000x1000-name-date" },
+    { label: "IBPS", slug: "ibps-sbi-photo-resizer-200x230-20kb-50kb" },
+    { label: "SBI", slug: "ibps-sbi-handwritten-declaration-resizer-800x400-50kb-100kb" },
+    { label: "RRB", slug: "rrb-ntpc-group-d-photo-resizer-30kb-to-70kb" },
+    { label: "NEET", slug: "neet-ug-photo-resizer-80-percent-face-name-date" },
+    { label: "PAN", slug: "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer" },
+    { label: "WBPSC", slug: "wbpsc-wbcs-wb-police-photo-signature-resizer" },
+    { label: "GDS", slug: "jee-main-cuet-india-post-gds-photo-signature-resizer" },
+    { label: "Doc Scanner", slug: "online-document-scanner-auto-crop-pdf" },
+    { label: "Passport 4×6", slug: "passport-size-photo-maker-4x6" },
+    { label: "Marksheet PDF", slug: "marksheet-pdf-size-reducer-under-100kb-200kb" }
+  ]
+};
+
+function getMatchingPresetForHub(
+  exam: ExamToolMeta,
+  hubMode: WorkbenchHubMode
+): DocumentPreset | undefined {
+  const allowed = HUB_ALLOWED_TABS[hubMode];
+  if (allowed.length === 0) return exam.presets[0];
+  return exam.presets.find((p) => allowed.includes(p.tab)) || exam.presets[0];
+}
 
 function getTodayFormattedDDMMYYYY(): string {
   const now = new Date();
@@ -86,32 +171,39 @@ function getTodayFormattedDDMMYYYY(): string {
 }
 
 export default function ExamDocWorkbench({
+  exams,
   initialExamSlug,
-  isHomePage = false
+  isHomePage = false,
+  hubMode = "full"
 }: ExamDocWorkbenchProps) {
-  const currentExam: ExamPreset =
-    EXAMS.find((e) => e.slug === initialExamSlug) || EXAMS[0];
+  const router = useRouter();
+  const allowedTabs = HUB_ALLOWED_TABS[hubMode];
+
+  const currentExam: ExamToolMeta =
+    exams.find((e) => e.slug === initialExamSlug) || exams[0];
+  const initialPreset = getMatchingPresetForHub(currentExam, hubMode);
 
   const [selectedExamSlug, setSelectedExamSlug] = useState<string>(currentExam.slug);
-  const activeExam = EXAMS.find((e) => e.slug === selectedExamSlug) || EXAMS[0];
+  const activeExam = exams.find((e) => e.slug === selectedExamSlug) || exams[0];
 
-  const [activeTab, setActiveTab] = useState<ToolTabId>(activeExam.defaultTab);
+  const [activeTab, setActiveTab] = useState<ToolTabId>(
+    initialPreset?.tab || currentExam.defaultTab
+  );
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
-    activeExam.presets[0]?.id || "ssc-cgl-photo"
+    initialPreset?.id || "ssc-cgl-photo"
   );
 
   // Shared Specification State
-  const [widthPx, setWidthPx] = useState<number>(activeExam.presets[0]?.widthPx || 275);
-  const [heightPx, setHeightPx] = useState<number>(activeExam.presets[0]?.heightPx || 354);
-  const [minKB, setMinKB] = useState<number>(activeExam.presets[0]?.minKB || 20);
-  const [maxKB, setMaxKB] = useState<number>(activeExam.presets[0]?.maxKB || 50);
-  const [dpi, setDpi] = useState<200 | 300 | 600>(activeExam.presets[0]?.dpi || 200);
+  const [widthPx, setWidthPx] = useState<number>(initialPreset?.widthPx || 275);
+  const [heightPx, setHeightPx] = useState<number>(initialPreset?.heightPx || 354);
+  const [minKB, setMinKB] = useState<number>(initialPreset?.minKB || 20);
+  const [maxKB, setMaxKB] = useState<number>(initialPreset?.maxKB || 50);
+  const [dpi, setDpi] = useState<200 | 300 | 600>(initialPreset?.dpi || 200);
 
   // Collapsible Accordion States (collapsed by default on both mobile & desktop)
   const [showPhotoAdjustAccordion, setShowPhotoAdjustAccordion] = useState<boolean>(false);
   const [showSignAdjustAccordion, setShowSignAdjustAccordion] = useState<boolean>(false);
   const [showBinaryDetails, setShowBinaryDetails] = useState<boolean>(false);
-  const [categoryFilter, setCategoryFilter] = useState<ExamCategoryFilter>("All");
 
   // Tab 1: Photo Maker State
   const [photoImage, setPhotoImage] = useState<HTMLImageElement | null>(null);
@@ -124,13 +216,13 @@ export default function ExamDocWorkbench({
   const [photoContrast, setPhotoContrast] = useState<number>(8);
   const [whiteBgBoost, setWhiteBgBoost] = useState<boolean>(true);
   const [showNameDop, setShowNameDop] = useState<boolean>(
-    activeExam.presets[0]?.requiresNameDop ?? true
+    initialPreset?.requiresNameDop ?? true
   );
   const [candidateName, setCandidateName] = useState<string>("AARAV SHARMA");
   const [dateOfPhoto, setDateOfPhoto] = useState<string>(getTodayFormattedDDMMYYYY());
   const [dopPrefix, setDopPrefix] = useState<string>("DOP:");
   const [show80FaceGuide, setShow80FaceGuide] = useState<boolean>(
-    activeExam.presets[0]?.requiresFaceOval ?? true
+    initialPreset?.requiresFaceOval ?? true
   );
   const [packedPhoto, setPackedPhoto] = useState<PackedJpegResult | null>(null);
   const [cleanPhotoCanvas, setCleanPhotoCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -148,7 +240,9 @@ export default function ExamDocWorkbench({
   const [inkSharpness, setInkSharpness] = useState<number>(68);
   const [inkMode, setInkMode] = useState<InkColorMode>("natural");
   const [packedSign, setPackedSign] = useState<PackedJpegResult | null>(null);
+  const [cleanSignCanvas, setCleanSignCanvas] = useState<HTMLCanvasElement | null>(null);
   const [signProcessing, setSignProcessing] = useState<boolean>(false);
+  const signPreviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [declBankKey, setDeclBankKey] = useState<string>("IBPS");
   const [declCandidateName, setDeclCandidateName] = useState<string>("Aarav Sharma");
   const [declDob, setDeclDob] = useState<string>("15/08/2003");
@@ -156,8 +250,16 @@ export default function ExamDocWorkbench({
 
   // Tab 3: Marksheet & Aadhaar PDF <100KB / <300KB State
   const [pdfPages, setPdfPages] = useState<PdfPageItem[]>([]);
-  const [pdfMinKB, setPdfMinKB] = useState<number>(50);
-  const [pdfMaxKB, setPdfMaxKB] = useState<number>(95);
+  const [pdfMinKB, setPdfMinKB] = useState<number>(
+    initialPreset && (initialPreset.tab === "pdf" || initialPreset.tab === "scanner")
+      ? initialPreset.minKB
+      : 50
+  );
+  const [pdfMaxKB, setPdfMaxKB] = useState<number>(
+    initialPreset && (initialPreset.tab === "pdf" || initialPreset.tab === "scanner")
+      ? initialPreset.maxKB
+      : 95
+  );
   const [mergeFrontBackSinglePage, setMergeFrontBackSinglePage] = useState<boolean>(true);
   const [enhancePdfContrast, setEnhancePdfContrast] = useState<boolean>(true);
   const [pdfGrayscale, setPdfGrayscale] = useState<boolean>(false);
@@ -184,7 +286,6 @@ export default function ExamDocWorkbench({
   const [sheetProcessing, setSheetProcessing] = useState<boolean>(false);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [toolSearchQuery, setToolSearchQuery] = useState<string>("");
   const [enlargedPreview, setEnlargedPreview] = useState<{
     src: string;
     title: string;
@@ -314,27 +415,80 @@ export default function ExamDocWorkbench({
     [activeExam, applyPreset]
   );
 
-  // Load demo samples on initial client mount
+  // Check optional scanner handoff once on mount
+  const handoffCheckedRef = useRef<boolean>(false);
   useEffect(() => {
+    if (hubMode === "all-exams" || handoffCheckedRef.current) return;
+    handoffCheckedRef.current = true;
+    try {
+      const rawHandoff = sessionStorage.getItem(SCANNER_HANDOFF_KEY);
+      if (rawHandoff) {
+        const parsed = JSON.parse(rawHandoff) as {
+          dataUrl?: string;
+          name?: string;
+          targetTab?: "photo" | "signature";
+        };
+        if (
+          parsed.dataUrl &&
+          parsed.targetTab &&
+          (hubMode === "full" || hubMode === parsed.targetTab)
+        ) {
+          sessionStorage.removeItem(SCANNER_HANDOFF_KEY);
+          const img = new Image();
+          img.onload = () => {
+            if (parsed.targetTab === "photo") {
+              setPhotoImage(img);
+              setUploadedPhotoName(parsed.name || "Scanned-Photo.jpg");
+              setPhotoZoom(1.0);
+              setPhotoPanX(0);
+              setPhotoPanY(0);
+              setPhotoRotation(0);
+              setActiveTab("photo");
+            } else {
+              setSignImage(img);
+              setUploadedSignName(parsed.name || "Scanned-Signature.jpg");
+              setSignZoom(1.0);
+              setSignPanX(0);
+              setSignPanY(0);
+              setSignRotation(0);
+              setActiveTab("signature");
+            }
+          };
+          img.src = parsed.dataUrl;
+        }
+      }
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  }, [hubMode]);
+
+  // Lazy-load ONLY the active tab's demo sample on demand (avoids generating unused canvases/PDFs on mount)
+  useEffect(() => {
+    if (hubMode === "all-exams") return;
     let mounted = true;
     (async () => {
       try {
-        const [demoPhoto, demoSign, demoDocs] = await Promise.all([
-          createDemoPassportPhoto(),
-          createDemoGrayPaperSignature(),
-          createDemoDocumentPages()
-        ]);
-        if (!mounted) return;
-        setPhotoImage(demoPhoto);
-        setSignImage(demoSign);
-        setPdfPages(
-          demoDocs.map((d, idx) => ({
-            id: `demo-page-${idx}`,
-            name: d.name,
-            image: d.image,
-            rotation: 0
-          }))
-        );
+        if ((activeTab === "photo" || activeTab === "printsheet") && !photoImage) {
+          const demoPhoto = await createDemoPassportPhoto();
+          if (mounted) setPhotoImage((prev) => prev || demoPhoto);
+        } else if (activeTab === "signature" && !signImage) {
+          const demoSign = await createDemoGrayPaperSignature();
+          if (mounted) setSignImage((prev) => prev || demoSign);
+        } else if (activeTab === "pdf" && pdfPages.length === 0) {
+          const demoDocs = await createDemoDocumentPages();
+          if (mounted) {
+            setPdfPages((prev) =>
+              prev.length > 0
+                ? prev
+                : demoDocs.map((d, idx) => ({
+                    id: `demo-page-${idx}`,
+                    name: d.name,
+                    image: d.image,
+                    rotation: 0
+                  }))
+            );
+          }
+        }
       } catch {
         // Ignore demo init errors
       }
@@ -342,15 +496,12 @@ export default function ExamDocWorkbench({
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [hubMode, activeTab, photoImage, signImage, pdfPages.length]);
 
-  // Re-render Tab 1 Photo Maker + Binary JPEG Packer
+  // Instant 60fps Canvas Preview for Tab 1 Photo Maker (only when Photo or 4x6 Print is active)
   useEffect(() => {
-    if (!photoImage) return;
-    let cancelled = false;
-    setPhotoProcessing(true);
-
-    const timer = setTimeout(async () => {
+    if (!photoImage || (activeTab !== "photo" && activeTab !== "printsheet")) return;
+    const rafId = requestAnimationFrame(() => {
       try {
         const renderedCanvas = renderPassportPhotoCanvas(photoImage, {
           widthPx: Math.max(50, Math.min(2400, widthPx)),
@@ -369,7 +520,6 @@ export default function ExamDocWorkbench({
           borderWidthPx: 0
         });
 
-        if (cancelled) return;
         setCleanPhotoCanvas(renderedCanvas);
 
         const previewCanvas = photoPreviewCanvasRef.current;
@@ -389,10 +539,42 @@ export default function ExamDocWorkbench({
             }
           }
         }
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : "Photo rendering failed");
+      }
+    });
 
+    return () => cancelAnimationFrame(rafId);
+  }, [
+    activeTab,
+    photoImage,
+    widthPx,
+    heightPx,
+    photoZoom,
+    photoPanX,
+    photoPanY,
+    photoRotation,
+    photoBrightness,
+    photoContrast,
+    whiteBgBoost,
+    showNameDop,
+    candidateName,
+    dateOfPhoto,
+    dopPrefix,
+    show80FaceGuide
+  ]);
+
+  // Debounced Binary JPEG Size Packer for Tab 1 Photo Maker (active tab only)
+  useEffect(() => {
+    if (!cleanPhotoCanvas || activeTab !== "photo") return;
+    let cancelled = false;
+    setPhotoProcessing(true);
+
+    const timer = setTimeout(async () => {
+      try {
         const safeMinKB = Math.max(4, Math.min(minKB, maxKB - 2));
         const safeMaxKB = Math.max(safeMinKB + 2, maxKB);
-        const packed = await encodeCompliantJpeg(renderedCanvas, {
+        const packed = await encodeCompliantJpeg(cleanPhotoCanvas, {
           minKB: safeMinKB,
           maxKB: safeMaxKB,
           dpi
@@ -408,45 +590,21 @@ export default function ExamDocWorkbench({
           setPhotoProcessing(false);
         }
       }
-    }, 100);
+    }, 120);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [
-    photoImage,
-    widthPx,
-    heightPx,
-    minKB,
-    maxKB,
-    dpi,
-    photoZoom,
-    photoPanX,
-    photoPanY,
-    photoRotation,
-    photoBrightness,
-    photoContrast,
-    whiteBgBoost,
-    showNameDop,
-    candidateName,
-    dateOfPhoto,
-    dopPrefix,
-    show80FaceGuide
-  ]);
+  }, [cleanPhotoCanvas, minKB, maxKB, dpi]);
 
-  // Re-render Tab 2 Signature, Thumb & Declaration
+  // Instant Canvas Preview for Tab 2 Signature, Thumb & Declaration (active tab only)
   useEffect(() => {
-    if (!signImage) return;
-    let cancelled = false;
-    setSignProcessing(true);
-
-    const timer = setTimeout(async () => {
+    if (!signImage || activeTab !== "signature") return;
+    const rafId = requestAnimationFrame(() => {
       try {
         const signW = activeTab === "signature" ? widthPx : 315;
         const signH = activeTab === "signature" ? heightPx : 157;
-        const signMin = activeTab === "signature" ? minKB : 10;
-        const signMax = activeTab === "signature" ? maxKB : 20;
 
         const renderedCanvas = renderSignatureThresholdCanvas(signImage, {
           widthPx: Math.max(40, Math.min(2400, signW)),
@@ -461,9 +619,50 @@ export default function ExamDocWorkbench({
           autoTrimPadding: true
         });
 
+        setCleanSignCanvas(renderedCanvas);
+
+        const previewCanvas = signPreviewCanvasRef.current;
+        if (previewCanvas) {
+          previewCanvas.width = renderedCanvas.width;
+          previewCanvas.height = renderedCanvas.height;
+          const pCtx = previewCanvas.getContext("2d");
+          if (pCtx) {
+            pCtx.drawImage(renderedCanvas, 0, 0);
+          }
+        }
+      } catch (err) {
+        setErrorMessage(err instanceof Error ? err.message : "Signature rendering failed");
+      }
+    });
+
+    return () => cancelAnimationFrame(rafId);
+  }, [
+    signImage,
+    activeTab,
+    widthPx,
+    heightPx,
+    signZoom,
+    signPanX,
+    signPanY,
+    signRotation,
+    adaptiveThreshold,
+    inkSharpness,
+    inkMode
+  ]);
+
+  // Debounced Binary JPEG Size Packer for Tab 2 Signature (active tab only)
+  useEffect(() => {
+    if (!cleanSignCanvas || activeTab !== "signature") return;
+    let cancelled = false;
+    setSignProcessing(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const signMin = activeTab === "signature" ? minKB : 10;
+        const signMax = activeTab === "signature" ? maxKB : 20;
         const safeMin = Math.max(4, Math.min(signMin, signMax - 2));
         const safeMax = Math.max(safeMin + 2, signMax);
-        const packed = await encodeCompliantJpeg(renderedCanvas, {
+        const packed = await encodeCompliantJpeg(cleanSignCanvas, {
           minKB: safeMin,
           maxKB: safeMax,
           dpi
@@ -479,31 +678,17 @@ export default function ExamDocWorkbench({
           setSignProcessing(false);
         }
       }
-    }, 100);
+    }, 120);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [
-    signImage,
-    activeTab,
-    widthPx,
-    heightPx,
-    minKB,
-    maxKB,
-    dpi,
-    signZoom,
-    signPanX,
-    signPanY,
-    signRotation,
-    adaptiveThreshold,
-    inkSharpness,
-    inkMode
-  ]);
+  }, [cleanSignCanvas, activeTab, minKB, maxKB, dpi]);
 
-  // Re-render Tab 3 PDF Packer
+  // Re-render Tab 3 PDF Packer (active tab only)
   useEffect(() => {
+    if (activeTab !== "pdf") return;
     if (pdfPages.length === 0) {
       setPackedPdf(null);
       return;
@@ -537,6 +722,7 @@ export default function ExamDocWorkbench({
       clearTimeout(timer);
     };
   }, [
+    activeTab,
     pdfPages,
     pdfMinKB,
     pdfMaxKB,
@@ -545,9 +731,9 @@ export default function ExamDocWorkbench({
     pdfGrayscale
   ]);
 
-  // Re-render Tab 5 4x6 Inch Studio Print Sheet
+  // Re-render Tab 5 4x6 Inch Studio Print Sheet (active tab only)
   useEffect(() => {
-    if (!cleanPhotoCanvas) return;
+    if (!cleanPhotoCanvas || activeTab !== "printsheet") return;
     let cancelled = false;
     setSheetProcessing(true);
 
@@ -579,7 +765,7 @@ export default function ExamDocWorkbench({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [cleanPhotoCanvas, sheetLayout, sheetCutLines, sheetPhotoBorder]);
+  }, [activeTab, cleanPhotoCanvas, sheetLayout, sheetCutLines, sheetPhotoBorder]);
 
   // Tab 4: Webcam Lifecycle Management
   const stopWebcam = useCallback(() => {
@@ -867,45 +1053,6 @@ export default function ExamDocWorkbench({
     }
   ];
 
-  // Filter exams for the directory grid (by Category + Search Query)
-  const filteredExams = EXAMS.filter((exam) => {
-    const matchesCategory =
-      categoryFilter === "All"
-        ? true
-        : categoryFilter === "SSC & RRB"
-          ? exam.slug.includes("ssc") ||
-            exam.slug.includes("rrb") ||
-            exam.category === "Railways & Post"
-          : categoryFilter === "Banking"
-            ? exam.category === "Banking & Insurance"
-            : categoryFilter === "NEET & UPSC"
-              ? exam.category === "Medical & Engineering" ||
-                exam.slug.includes("upsc")
-              : categoryFilter === "State PSC & Police"
-                ? exam.category === "State PSC & Police"
-                : categoryFilter === "Passport & KB"
-                  ? exam.slug.includes("passport") ||
-                    exam.slug.includes("increase-image-kb") ||
-                    exam.slug.includes("image-kb-reducer")
-                  : categoryFilter === "PAN, Scanner & PDF"
-                    ? exam.category === "Identity & PAN" ||
-                      exam.category === "PDF & Marksheet"
-                    : true;
-
-    if (!matchesCategory) return false;
-
-    const q = toolSearchQuery.trim().toLowerCase();
-    if (!q) return true;
-
-    return (
-      exam.shortName.toLowerCase().includes(q) ||
-      exam.title.toLowerCase().includes(q) ||
-      exam.conductingBody.toLowerCase().includes(q) ||
-      exam.category.toLowerCase().includes(q) ||
-      exam.keywords.some((k) => k.toLowerCase().includes(q))
-    );
-  });
-
   // Determine active sticky mobile download action (compact 2-line left meta + concise right CTA)
   const getStickyDownloadAction = (): {
     line1: string;
@@ -982,183 +1129,203 @@ export default function ExamDocWorkbench({
     return null;
   };
 
-  const stickyDownload = getStickyDownloadAction();
+  const stickyDownload = hubMode === "all-exams" ? null : getStickyDownloadAction();
+  const isToolView = hubMode !== "all-exams";
+
+  const availableExams =
+    hubMode === "full" || hubMode === "all-exams"
+      ? exams
+      : exams.filter((exam) =>
+          exam.presets.some((p) => allowedTabs.includes(p.tab))
+        );
+
+  const visiblePresets =
+    hubMode === "full"
+      ? activeExam.presets
+      : activeExam.presets.filter((p) => allowedTabs.includes(p.tab));
+
+  const quickChips =
+    hubMode === "all-exams" ? [] : HUB_QUICK_CHIPS[hubMode];
+
+  const visibleTabs =
+    hubMode === "photo"
+      ? TABS.filter((t) => allowedTabs.includes(t.id))
+      : hubMode === "full"
+        ? TABS
+        : [];
+
+  const handleSelectExamSlug = (slug: string) => {
+    setSelectedExamSlug(slug);
+    const found = exams.find((ex) => ex.slug === slug);
+    if (found) {
+      const matched = getMatchingPresetForHub(found, hubMode);
+      if (matched) applyPreset(matched);
+    }
+  };
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-6">
-      {/* Mobile-First Exam Preset & Document Slot Selector Card */}
-      <div className="bg-white rounded-[16px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] border border-[#E2E8F0] space-y-4">
-        {/* Quick Selectable Exam Chips (Zero Horizontal Overflow, Clean Wrap) */}
-        <div>
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-2">
-            Popular Exams &amp; Portals
-          </span>
-          <div className="flex flex-wrap gap-1.5 sm:gap-2">
-            {[
-              { label: "SSC", slug: "ssc-cgl-photo-resizer-20kb-to-50kb" },
-              { label: "UPSC", slug: "upsc-photo-resizer-350x350-to-1000x1000-name-date" },
-              { label: "IBPS", slug: "ibps-sbi-photo-resizer-200x230-20kb-50kb" },
-              { label: "SBI", slug: "ibps-sbi-handwritten-declaration-resizer-800x400-50kb-100kb" },
-              { label: "RRB", slug: "rrb-ntpc-group-d-photo-resizer-30kb-to-70kb" },
-              { label: "NEET", slug: "neet-ug-photo-resizer-80-percent-face-name-date" },
-              { label: "PAN", slug: "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer" },
-              { label: "WBPSC", slug: "wbpsc-wbcs-wb-police-photo-signature-resizer" },
-              { label: "GDS", slug: "jee-main-cuet-india-post-gds-photo-signature-resizer" },
-              { label: "Doc Scanner", slug: "online-document-scanner-auto-crop-pdf" },
-              { label: "Passport 4×6", slug: "passport-size-photo-maker-4x6" },
-              { label: "Marksheet PDF", slug: "marksheet-pdf-size-reducer-under-100kb-200kb" }
-            ].map((chip) => {
-              const isChipActive = selectedExamSlug === chip.slug;
-              return (
-                <button
-                  key={chip.label}
-                  type="button"
-                  onClick={() => {
-                    setSelectedExamSlug(chip.slug);
-                    const found = EXAMS.find((ex) => ex.slug === chip.slug);
-                    if (found && found.presets[0]) {
-                      applyPreset(found.presets[0]);
-                    }
-                  }}
-                  className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition ${
-                    isChipActive
-                      ? "bg-[#2864E8] text-white border-[#2864E8] shadow-2xs"
-                      : "bg-[#F5F7FA] text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
-                  }`}
-                >
-                  {chip.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-3 border-t border-[#E2E8F0]">
-          {/* Step 1: Full 18-Exam Preset Dropdown */}
-          <div className="lg:col-span-5">
-            <label
-              htmlFor="exam-selector"
-              className="block text-[11px] font-bold uppercase tracking-wider text-[#2864E8] mb-1.5"
-            >
-              1. Exam / Portal Specification
-            </label>
-            <div className="relative">
-              <select
-                id="exam-selector"
-                value={selectedExamSlug}
-                onChange={(e) => {
-                  const nextSlug = e.target.value;
-                  setSelectedExamSlug(nextSlug);
-                  const found = EXAMS.find((ex) => ex.slug === nextSlug);
-                  if (found && found.presets[0]) {
-                    applyPreset(found.presets[0]);
-                  }
-                }}
-                className="w-full min-h-[44px] appearance-none px-3.5 py-2 pr-10 truncate rounded-[12px] border border-[#E2E8F0] hover:border-[#2864E8]/60 focus:border-[#2864E8] focus:outline-none bg-[#F5F7FA] text-[#0F172A] font-semibold text-base sm:text-sm transition cursor-pointer"
-              >
-                {EXAMS.map((exam) => (
-                  <option key={exam.slug} value={exam.slug}>
-                    {exam.shortName} ({exam.conductingBody})
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
-          </div>
-
-          {/* Step 2: Document Type Toggle Pills */}
-          <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                2. Document Slot
+      {isToolView && (
+        <>
+          {/* Mobile-First Exam Preset & Document Slot Selector Card */}
+          <div className="bg-white rounded-[16px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] border border-[#E2E8F0] space-y-4">
+            {/* Quick Selectable Exam Chips (Zero Horizontal Overflow, Clean Wrap) */}
+            <div>
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-2">
+                Popular Exams &amp; Portals
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] bg-[#16A34A]/10 border border-[#16A34A]/20 px-2.5 py-0.5 rounded-full">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  {activeTab === "pdf" || activeTab === "scanner"
-                    ? `${pdfMinKB}–${pdfMaxKB} KB PDF`
-                    : `${widthPx}×${heightPx} px • ${minKB}–${maxKB} KB • ${dpi} DPI`}
-                </span>
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {activeExam.presets.map((preset) => {
-                const isSelected = preset.id === selectedPresetId;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => applyPreset(preset)}
-                    className={`min-h-[44px] w-full sm:w-auto px-3 py-2 rounded-[12px] text-xs font-semibold border transition-all flex items-center justify-between sm:justify-start gap-2 ${
-                      isSelected
-                        ? "bg-[#2864E8] text-white border-[#2864E8] shadow-2xs"
-                        : "bg-[#F5F7FA] text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
-                    }`}
-                  >
-                    <span className="text-left break-words min-w-0">{preset.label}</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
-                        isSelected
-                          ? "bg-white/20 text-white"
-                          : "bg-white text-[#64748B] border border-[#E2E8F0]"
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                {quickChips.map((chip) => {
+                  const isChipActive = selectedExamSlug === chip.slug;
+                  return (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => handleSelectExamSlug(chip.slug)}
+                      className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition ${
+                        isChipActive
+                          ? "bg-[#2864E8] text-white border-[#2864E8] shadow-2xs"
+                          : "bg-[#F5F7FA] text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
                       }`}
                     >
-                      {preset.minKB}–{preset.maxKB} KB
+                      {chip.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-3 border-t border-[#E2E8F0]">
+              {/* Step 1: Filtered Exam Preset Dropdown */}
+              <div className="lg:col-span-5">
+                <label
+                  htmlFor="exam-selector"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-[#2864E8] mb-1.5"
+                >
+                  1. Exam / Portal Specification
+                </label>
+                <div className="relative">
+                  <select
+                    id="exam-selector"
+                    value={selectedExamSlug}
+                    onChange={(e) => handleSelectExamSlug(e.target.value)}
+                    className="w-full min-h-[44px] appearance-none px-3.5 py-2 pr-10 truncate rounded-[12px] border border-[#E2E8F0] hover:border-[#2864E8]/60 focus:border-[#2864E8] focus:outline-none bg-[#F5F7FA] text-[#0F172A] font-semibold text-base sm:text-sm transition cursor-pointer"
+                  >
+                    {availableExams.map((exam) => (
+                      <option key={exam.slug} value={exam.slug}>
+                        {exam.shortName} ({exam.conductingBody})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
+
+              {/* Step 2: Document Type Toggle Pills */}
+              <div className="lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                    2. Document Slot
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] bg-[#16A34A]/10 border border-[#16A34A]/20 px-2.5 py-0.5 rounded-full">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {activeTab === "pdf" || activeTab === "scanner"
+                        ? `${pdfMinKB}–${pdfMaxKB} KB PDF`
+                        : `${widthPx}×${heightPx} px • ${minKB}–${maxKB} KB • ${dpi} DPI`}
                     </span>
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {visiblePresets.map((preset) => {
+                    const isSelected = preset.id === selectedPresetId;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applyPreset(preset)}
+                        className={`min-h-[44px] w-full sm:w-auto px-3 py-2 rounded-[12px] text-xs font-semibold border transition-all flex items-center justify-between sm:justify-start gap-2 ${
+                          isSelected
+                            ? "bg-[#2864E8] text-white border-[#2864E8] shadow-2xs"
+                            : "bg-[#F5F7FA] text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
+                        }`}
+                      >
+                        <span className="text-left break-words min-w-0">{preset.label}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
+                            isSelected
+                              ? "bg-white/20 text-white"
+                              : "bg-white text-[#64748B] border border-[#E2E8F0]"
+                          }`}
+                        >
+                          {preset.minKB}–{preset.maxKB} KB
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Tools Switcher (6 tabs on full SEO pages; 3 photo-related tabs on Photo Maker; hidden on single-tool hubs) */}
+          {visibleTabs.length > 0 && (
+            <div
+              role="tablist"
+              aria-label={
+                hubMode === "photo"
+                  ? "Photo Maker Suite Modes"
+                  : "ExamDoc 6-in-1 Document Suite"
+              }
+              className={`grid gap-2.5 ${
+                visibleTabs.length === 3
+                  ? "grid-cols-3"
+                  : "grid-cols-3 lg:grid-cols-6"
+              }`}
+            >
+              {visibleTabs.map((t) => {
+                const Icon = t.icon;
+                const isActive = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleSwitchTab(t.id)}
+                    className={`min-h-[56px] p-2.5 sm:px-3 sm:py-2.5 rounded-[16px] border transition-all flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-2.5 ${
+                      isActive
+                        ? "bg-[#2864E8] text-white border-[#2864E8] shadow-[0_2px_8px_rgba(40,100,232,0.22)]"
+                        : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                    }`}
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
+                        isActive ? "bg-white/20 text-white" : "bg-[#F5F7FA] text-[#2864E8]"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] sm:text-xs font-bold leading-tight">
+                        {t.title}
+                      </div>
+                      <div
+                        className={`hidden sm:block text-[10px] truncate ${
+                          isActive ? "text-white/80" : "text-[#64748B]"
+                        }`}
+                      >
+                        {t.subtitle}
+                      </div>
+                    </div>
                   </button>
                 );
               })}
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Tools Switcher: Consistent Compact 3x2 Mobile / 6-Col Desktop Cards */}
-      <div
-        role="tablist"
-        aria-label="ExamDoc 6-in-1 Document Suite"
-        className="grid grid-cols-3 lg:grid-cols-6 gap-2.5"
-      >
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const isActive = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => handleSwitchTab(t.id)}
-              className={`min-h-[56px] p-2.5 sm:px-3 sm:py-2.5 rounded-[16px] border transition-all flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1.5 sm:gap-2.5 ${
-                isActive
-                  ? "bg-[#2864E8] text-white border-[#2864E8] shadow-[0_2px_8px_rgba(40,100,232,0.22)]"
-                  : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
-              }`}
-            >
-              <div
-                className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
-                  isActive ? "bg-white/20 text-white" : "bg-[#F5F7FA] text-[#2864E8]"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] sm:text-xs font-bold leading-tight">
-                  {t.title}
-                </div>
-                <div
-                  className={`hidden sm:block text-[10px] truncate ${
-                    isActive ? "text-white/80" : "text-[#64748B]"
-                  }`}
-                >
-                  {t.subtitle}
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+          )}
+        </>
+      )}
 
       {errorMessage && (
         <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between gap-2">
@@ -1177,7 +1344,7 @@ export default function ExamDocWorkbench({
       )}
 
       {/* ==================== TAB 1: PHOTO MAKER ==================== */}
-      {activeTab === "photo" && (
+      {isToolView && activeTab === "photo" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* 1. Prominent Upload Dropzone (Mobile Order 1, Desktop Left Col) */}
           <div className="order-1 lg:col-span-7 bg-white rounded-[16px] border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 sm:p-5 overflow-hidden space-y-3">
@@ -1274,13 +1441,40 @@ export default function ExamDocWorkbench({
               </div>
             </div>
 
-            {/* Clean Neutral Preview Backdrop */}
-            <div className="relative bg-[#F5F7FA] border border-[#E2E8F0] rounded-[12px] p-4 flex items-center justify-center w-full min-h-[200px] sm:min-h-[270px]">
+            {/* Interactive Preview Backdrop (Drag, Scroll-Zoom, 2-Finger Pinch & Move) */}
+            <InteractivePanZoomBox
+              zoom={photoZoom}
+              panX={photoPanX}
+              panY={photoPanY}
+              minZoom={0.6}
+              maxZoom={2.4}
+              panMin={-120}
+              panMax={120}
+              isModified={
+                photoZoom !== 1.0 ||
+                photoPanX !== 0 ||
+                photoPanY !== 0 ||
+                photoRotation !== 0
+              }
+              onChange={({ zoom, panX, panY }) => {
+                setPhotoZoom(zoom);
+                setPhotoPanX(panX);
+                setPhotoPanY(panY);
+              }}
+              onRotate={() => setPhotoRotation((r) => (r + 90) % 360)}
+              onReset={() => {
+                setPhotoZoom(1.0);
+                setPhotoPanX(0);
+                setPhotoPanY(0);
+                setPhotoRotation(0);
+              }}
+              minHeightClass="min-h-[200px] sm:min-h-[270px]"
+            >
               <canvas
                 ref={photoPreviewCanvasRef}
-                className="max-h-[210px] sm:max-h-[290px] w-auto rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.08)] bg-white border border-[#E2E8F0]"
+                className="max-h-[210px] sm:max-h-[290px] w-auto rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.08)] bg-white border border-[#E2E8F0] pointer-events-none"
               />
-            </div>
+            </InteractivePanZoomBox>
 
             {show80FaceGuide && (
               <p className="mt-2 text-[11px] text-[#64748B] text-center">
@@ -1708,7 +1902,7 @@ export default function ExamDocWorkbench({
       )}
 
       {/* ==================== TAB 2: SIGNATURE, THUMB & DECLARATION ==================== */}
-      {activeTab === "signature" && (
+      {isToolView && activeTab === "signature" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* 1. Prominent Upload Dropzone (Mobile Order 1, Desktop Left Col) */}
           <div className="order-1 lg:col-span-7 bg-white rounded-[16px] border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 sm:p-5 overflow-hidden space-y-3">
@@ -1802,17 +1996,45 @@ export default function ExamDocWorkbench({
               </div>
             </div>
 
-            <div className="w-full min-h-[175px] sm:min-h-[215px] bg-[#F5F7FA] border border-[#E2E8F0] rounded-[12px] p-3.5 flex items-center justify-center">
-              {packedSign ? (
-                <img
-                  src={packedSign.dataUrl}
-                  alt="Processed Signature or Declaration Preview"
-                  className="max-h-[180px] sm:max-h-[210px] w-auto rounded-lg shadow-[0_2px_8px_rgba(15,23,42,0.06)] bg-white border border-[#E2E8F0]"
+            <InteractivePanZoomBox
+              zoom={signZoom}
+              panX={signPanX}
+              panY={signPanY}
+              minZoom={0.5}
+              maxZoom={2.2}
+              panMin={-100}
+              panMax={100}
+              isModified={
+                signZoom !== 1.0 ||
+                signPanX !== 0 ||
+                signPanY !== 0 ||
+                signRotation !== 0
+              }
+              onChange={({ zoom, panX, panY }) => {
+                setSignZoom(zoom);
+                setSignPanX(panX);
+                setSignPanY(panY);
+              }}
+              onRotate={() => setSignRotation((r) => (r + 90) % 360)}
+              onReset={() => {
+                setSignZoom(1.0);
+                setSignPanX(0);
+                setSignPanY(0);
+                setSignRotation(0);
+              }}
+              minHeightClass="min-h-[175px] sm:min-h-[215px]"
+            >
+              {signImage ? (
+                <canvas
+                  ref={signPreviewCanvasRef}
+                  className="max-h-[180px] sm:max-h-[210px] w-auto rounded-lg shadow-[0_2px_8px_rgba(15,23,42,0.06)] bg-white border border-[#E2E8F0] pointer-events-none"
                 />
               ) : (
-                <span className="text-xs text-[#64748B]">Upload a signature image to preview</span>
+                <span className="text-xs text-[#64748B]">
+                  Upload a signature image to preview
+                </span>
               )}
-            </div>
+            </InteractivePanZoomBox>
 
             {packedSign && (
               <div className="w-full mt-4 space-y-3">
@@ -2175,7 +2397,7 @@ export default function ExamDocWorkbench({
       )}
 
       {/* ==================== TAB 3: MARKSHEET & AADHAAR PDF <100KB / <300KB ==================== */}
-      {activeTab === "pdf" && (
+      {isToolView && activeTab === "pdf" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* 1. Prominent Upload Dropzone */}
           <div className="order-1 lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4 overflow-hidden">
@@ -2467,7 +2689,7 @@ export default function ExamDocWorkbench({
       )}
 
       {/* ==================== TAB 4: SSC LIVE WEBCAM STUDIO ==================== */}
-      {activeTab === "webcam" && (
+      {isToolView && activeTab === "webcam" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
@@ -2656,7 +2878,7 @@ export default function ExamDocWorkbench({
       )}
 
       {/* ==================== TAB 5: 4x6 INCH STUDIO PRINT SHEET ==================== */}
-      {activeTab === "printsheet" && (
+      {isToolView && activeTab === "printsheet" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           <div className="order-2 lg:order-1 lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
             <div>
@@ -2781,7 +3003,7 @@ export default function ExamDocWorkbench({
       )}
 
       {/* ==================== TAB 6: AI DOCUMENT & ID CARD SCANNER ==================== */}
-      {activeTab === "scanner" && (
+      {isToolView && activeTab === "scanner" && (
         <DocumentScannerStudio
           initialMode={
             selectedExamSlug.includes("id-card") ? "id-card" : "document"
@@ -2790,6 +3012,29 @@ export default function ExamDocWorkbench({
             pdfMaxKB <= 100 ? "100" : pdfMaxKB <= 200 ? "200" : "300"
           }
           onSendToResizer={(img, name, targetTab) => {
+            if (hubMode === "scanner") {
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = img.naturalWidth || img.width;
+                canvas.height = img.naturalHeight || img.height;
+                const ctx = canvas.getContext("2d");
+                if (ctx) {
+                  ctx.drawImage(img, 0, 0);
+                  sessionStorage.setItem(
+                    SCANNER_HANDOFF_KEY,
+                    JSON.stringify({
+                      dataUrl: canvas.toDataURL("image/png"),
+                      name,
+                      targetTab
+                    })
+                  );
+                }
+              } catch {
+                // Ignore serialization fallback
+              }
+              router.push(targetTab === "photo" ? "/photo-maker" : "/sign-and-thumb");
+              return;
+            }
             if (targetTab === "photo") {
               setPhotoImage(img);
               setUploadedPhotoName(name);
@@ -2811,110 +3056,9 @@ export default function ExamDocWorkbench({
         />
       )}
 
-      {/* Homepage-Only "All Official Exam Tools" Directory (Prevents Boilerplate Duplication on Inner [slug] Pages) */}
-      {isHomePage && (
-        <div id="all-exams" className="pt-4 scroll-mt-20 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#2864E8] shrink-0" />
-                <span>All {EXAMS.length} Official Exam &amp; Identity Tools</span>
-              </h2>
-              <p className="text-xs text-[#64748B]">
-                Select any dedicated Indian exam, scanner, passport photo, or document portal preset.
-              </p>
-            </div>
-
-            {/* Search Input */}
-            <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={toolSearchQuery}
-                onChange={(e) => setToolSearchQuery(e.target.value)}
-                placeholder="Search SSC, UPSC, IBPS, PAN, PDF..."
-                aria-label="Search official exam tools"
-                className="w-full min-h-[44px] pl-10 pr-3.5 py-2 rounded-[12px] border border-[#E2E8F0] bg-white focus:border-[#2864E8] focus:outline-none text-base sm:text-sm text-[#0F172A] placeholder:text-[#64748B]"
-              />
-            </div>
-          </div>
-
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-nowrap pb-1">
-            {(
-              [
-                "All",
-                "SSC & RRB",
-                "Banking",
-                "NEET & UPSC",
-                "State PSC & Police",
-                "Passport & KB",
-                "PAN, Scanner & PDF"
-              ] as const
-            ).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-[12px] text-xs font-semibold whitespace-nowrap border transition ${
-                  categoryFilter === cat
-                    ? "bg-[#2864E8] text-white border-[#2864E8]"
-                    : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#2864E8]/50"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {filteredExams.length === 0 ? (
-            <div className="p-6 text-center rounded-[16px] bg-white border border-[#E2E8F0] text-sm text-[#64748B]">
-              No exam tools matched &ldquo;{toolSearchQuery}&rdquo;.{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setToolSearchQuery("");
-                  setCategoryFilter("All");
-                }}
-                className="text-[#2864E8] font-semibold underline ml-1"
-              >
-                Reset filter
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredExams.map((exam) => (
-                <Link
-                  key={exam.slug}
-                  href={`/${exam.slug}`}
-                  className="p-4 rounded-[16px] bg-white border border-[#E2E8F0] hover:border-[#2864E8] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition group flex flex-col justify-between min-h-[108px]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#2864E8] group-hover:underline">
-                        {exam.shortName}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#F5F7FA] border border-[#E2E8F0] text-[#0F172A] text-[10px] font-bold shrink-0">
-                        {exam.dpi} DPI
-                      </span>
-                    </div>
-                    <div className="text-xs text-[#64748B] mt-1 line-clamp-1">
-                      {exam.title}
-                    </div>
-                  </div>
-                  <div className="text-[11px] text-[#64748B] mt-3 pt-2.5 border-t border-[#E2E8F0]/70 flex items-center justify-between">
-                    <span className="font-medium text-[#0F172A]">
-                      {exam.widthPx}×{exam.heightPx} px
-                    </span>
-                    <span className="font-bold text-[#16A34A]">
-                      {exam.minKB}–{exam.maxKB} KB ({exam.format})
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+      {/* Dedicated All-Exams Directory (legacy full homepage mode) */}
+      {(hubMode === "all-exams" || (isHomePage && hubMode === "full")) && (
+        <AllExamsDirectory exams={exams} />
       )}
 
       {/* Mobile Sticky Bottom Download Bar (Thumb Zone + Android/iOS Safe-Area Support) */}

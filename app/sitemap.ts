@@ -5,6 +5,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.examdoc.in";
   const lastModified = new Date();
 
+  const hubEntries: MetadataRoute.Sitemap = [
+    "/photo-maker",
+    "/sign-and-thumb",
+    "/doc-scanner",
+    "/pdf-compressor",
+    "/merge-pdf",
+    "/split-pdf",
+    "/all-exams"
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified,
+    changeFrequency: "daily",
+    priority: 0.95
+  }));
+
   const examEntries: MetadataRoute.Sitemap = EXAMS.map((exam) => ({
     url: `${baseUrl}/${exam.slug}`,
     lastModified,
@@ -21,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${path}`,
     lastModified,
     changeFrequency: "monthly",
-    priority: 0.4
+    priority: 0.3
   }));
 
   return [
@@ -31,6 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1.0
     },
+    ...hubEntries,
     ...examEntries,
     ...infoPages
   ];

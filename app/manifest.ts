@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ExamDoc — Govt Exam Photo, Signature & Doc Scanner",
+    name: "ExamDoc",
     short_name: "ExamDoc",
     description:
-      "Free 100% browser-private photo resizer, signature cropper, AI document scanner, and under-100KB PDF compressor for SSC, RRB, UPSC, IBPS, NEET, and PAN.",
+      "Free 100% browser-private PDF resizer, merge & split PDF, online doc scanner, SSC photo resizer, and signature resizer.",
     start_url: "/",
     display: "standalone",
     background_color: "#F5F7FA",

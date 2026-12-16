@@ -2,15 +2,14 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Use",
   description:
-    "Terms of Use for ExamDoc — independent free document formatting utility for Indian government exam and identity portals.",
-  alternates: {
-    canonical: "https://www.examdoc.in/terms-of-use"
-  }
-};
+    "Terms of Use for ExamDoc — independent free document formatting and PDF utility for Indian government exam and identity portals.",
+  path: "/terms-of-use"
+});
 
 export default function TermsOfUsePage() {
   return (

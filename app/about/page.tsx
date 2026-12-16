@@ -2,15 +2,14 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About ExamDoc",
   description:
-    "Learn about ExamDoc — India's free, 100% browser-private photo, signature, document scanner, and PDF preparation suite for government exams.",
-  alternates: {
-    canonical: "https://www.examdoc.in/about"
-  }
-};
+    "Learn about ExamDoc — India's free, 100% browser-private photo resizer, signature resizer, online doc scanner, and PDF resizer/merge/split suite.",
+  path: "/about"
+});
 
 export default function AboutPage() {
   return (

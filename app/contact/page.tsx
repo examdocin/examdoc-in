@@ -2,15 +2,14 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Mail, Instagram } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact ExamDoc",
   description:
     "Contact ExamDoc for new Indian government exam presets, portal dimension updates, or support via email or Instagram @examdoc.",
-  alternates: {
-    canonical: "https://www.examdoc.in/contact"
-  }
-};
+  path: "/contact"
+});
 
 export default function ContactPage() {
   return (

@@ -87,3 +87,20 @@ export interface ExamPreset {
 }
 
 export type ExamSpec = ExamPreset;
+
+export interface ExamToolMeta {
+  slug: string;
+  shortName: string;
+  title: string;
+  conductingBody: string;
+  category: ExamPreset["category"];
+  defaultTab: ToolTabId;
+  widthPx: number;
+  heightPx: number;
+  minKB: number;
+  maxKB: number;
+  dpi: 200 | 300 | 600;
+  format: "JPG" | "PDF";
+  presets: DocumentPreset[];
+  keywords: string[];
+}

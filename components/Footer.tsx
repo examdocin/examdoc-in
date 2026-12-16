@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { getExamBySlug, ExamPreset } from "@/data/exams";
-import { ChevronDown, Instagram } from "lucide-react";
+import { ChevronDown, Instagram, Youtube } from "lucide-react";
 
 interface FooterLinkItem {
   label: string;
@@ -50,20 +50,26 @@ export default function Footer() {
       ])
     },
     {
-      title: "Scanner, PAN & PDF",
-      items: toExamLinks([
-        "online-document-scanner-auto-crop-pdf",
-        "doc-scanner-for-pc-laptop",
-        "passport-size-photo-maker-4x6",
-        "passport-photo-chatgpt-prompt",
-        "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer",
-        "marksheet-pdf-size-reducer-under-100kb-200kb",
-        "increase-image-kb-online"
-      ])
+      title: "PDF Resizer, Scanner & PAN",
+      items: [
+        { label: "PDF Resizer (<100KB)", href: "/pdf-compressor" },
+        { label: "Merge PDF Online", href: "/merge-pdf" },
+        { label: "Split PDF Pages", href: "/split-pdf" },
+        { label: "Online Doc Scanner", href: "/doc-scanner" },
+        ...toExamLinks([
+          "doc-scanner-for-pc-laptop",
+          "passport-size-photo-maker-4x6",
+          "nsdl-uti-pan-card-photo-213x213-300-dpi-resizer",
+          "increase-image-kb-online"
+        ])
+      ]
     },
     {
-      title: "About ExamDoc",
+      title: "Core Suites & ExamDoc",
       items: [
+        { label: "SSC & Exam Photo Resizer", href: "/photo-maker" },
+        { label: "SSC Signature & Thumb", href: "/sign-and-thumb" },
+        { label: "All 42 Exam Tools", href: "/all-exams" },
         { label: "About ExamDoc", href: "/about" },
         { label: "Contact Us", href: "/contact" },
         { label: "Privacy Policy", href: "/privacy-policy" },
@@ -73,12 +79,12 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-[#101828] text-slate-400 border-t border-slate-800/80 mt-10 pb-28 md:pb-10">
+    <footer className="bg-black text-slate-400 border-t border-neutral-800 mt-10 pb-28 md:pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
         {/* Quiet Top Note (Apple-style footnote strip) */}
-        <div className="pb-5 border-b border-slate-800/80 space-y-1.5">
-          <Link href="/" className="inline-block">
-            <span className="text-base font-bold tracking-tight text-white">
+        <div className="pb-5 border-b border-neutral-800 space-y-2">
+          <Link href="/" aria-label="ExamDoc" className="inline-block">
+            <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Exam<span className="text-[#2864E8]">Doc</span>
             </span>
           </Link>
@@ -90,7 +96,7 @@ export default function Footer() {
         {/* 4 Equal Columns: Clean Hairline Accordions on Mobile (<md), 4 Equal Horizontal Columns on Desktop (md+) */}
         <nav
           aria-label="Footer Directory"
-          className="py-2 md:py-7 divide-y divide-slate-800/80 md:divide-y-0 md:grid md:grid-cols-4 md:gap-8"
+          className="py-2 md:py-7 divide-y divide-neutral-800 md:divide-y-0 md:grid md:grid-cols-4 md:gap-8"
         >
           {columns.map((col) => (
             <div key={col.title}>
@@ -137,8 +143,8 @@ export default function Footer() {
         </nav>
 
         {/* Quiet Follow Us Line */}
-        <div className="pt-4 pb-4 border-t border-slate-800/80 md:border-t-0 text-xs text-slate-400">
-          <div className="inline-flex items-center gap-1.5 min-h-[40px]">
+        <div className="pt-4 pb-4 border-t border-neutral-800 md:border-t-0 text-xs text-slate-400">
+          <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 min-h-[40px]">
             <span>Follow Us:</span>
             <a
               href="https://www.instagram.com/examdoc/"
@@ -149,11 +155,21 @@ export default function Footer() {
               <Instagram className="w-3.5 h-3.5 shrink-0" />
               <span>@examdoc</span>
             </a>
+            <span className="text-neutral-700" aria-hidden="true">•</span>
+            <a
+              href="https://www.youtube.com/channel/UC5ANT6YWA7kpaP6JG0Ksrtw"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-red-400 hover:text-red-300 hover:underline font-medium transition"
+            >
+              <Youtube className="w-3.5 h-3.5 shrink-0" />
+              <span>YouTube</span>
+            </a>
           </div>
         </div>
 
         {/* Bottom Copyright Hairline Row */}
-        <div className="pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+        <div className="pt-4 border-t border-neutral-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
           <p>Copyright © {new Date().getFullYear()} ExamDoc. All rights reserved.</p>
           <p className="text-slate-400">India</p>
         </div>

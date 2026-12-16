@@ -2,10 +2,11 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { EXAMS, getExamBySlug } from "@/data/exams";
+import { EXAMS, getExamBySlug, getExamToolMetas } from "@/data/exams";
 import ExamDocWorkbench from "@/components/ExamDocWorkbench";
 import ExamSeoArticle from "@/components/ExamSeoArticle";
 import { ShieldCheck, ChevronRight } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seoMetadata";
 
 interface ExamSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -26,32 +27,14 @@ export async function generateMetadata({ params }: ExamSlugPageProps): Promise<M
     };
   }
 
-  const canonicalUrl = `https://www.examdoc.in/${exam.slug}`;
   const cleanTitleBase = exam.metaTitle.split("|")[0].trim();
-  const fullTitle = `${cleanTitleBase} | ExamDoc`;
 
-  return {
-    applicationName: "ExamDoc",
+  return buildPageMetadata({
     title: cleanTitleBase,
     description: exam.metaDescription,
-    keywords: exam.keywords,
-    alternates: {
-      canonical: canonicalUrl
-    },
-    openGraph: {
-      type: "website",
-      locale: "en_IN",
-      url: canonicalUrl,
-      siteName: "ExamDoc",
-      title: fullTitle,
-      description: exam.metaDescription
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: fullTitle,
-      description: exam.metaDescription
-    }
-  };
+    path: `/${exam.slug}`,
+    keywords: exam.keywords
+  });
 }
 
 export default async function ExamSlugPage({ params }: ExamSlugPageProps) {
@@ -79,7 +62,7 @@ export default async function ExamSlugPage({ params }: ExamSlugPageProps) {
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
               <Link
-                href="/#all-exams"
+                href="/all-exams"
                 className="hover:text-[#2864E8] font-medium transition"
               >
                 {exam.category}
@@ -104,7 +87,11 @@ export default async function ExamSlugPage({ params }: ExamSlugPageProps) {
       </section>
 
       {/* Pre-Configured 6-Tab All-in-One Workbench (Inner Page: No Repeated Full Directory Boilerplate) */}
-      <ExamDocWorkbench initialExamSlug={exam.slug} isHomePage={false} />
+      <ExamDocWorkbench
+        exams={getExamToolMetas()}
+        initialExamSlug={exam.slug}
+        isHomePage={false}
+      />
 
       {/* Authoritative Spec Table / Mobile Cards, HowTo, Rejection Guide, FAQs, Related Tools & Unified JSON-LD */}
       <ExamSeoArticle

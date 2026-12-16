@@ -21,44 +21,35 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.examdoc.in"),
   applicationName: "ExamDoc",
+  appleWebApp: {
+    capable: true,
+    title: "ExamDoc",
+    statusBarStyle: "default"
+  },
   title: {
-    default: "ExamDoc — Free Govt Exam Photo, Signature & Doc Scanner",
+    default: "ExamDoc — Free PDF Resizer, Doc Scan, SSC Photo & Sign Resizer",
     template: "%s | ExamDoc"
   },
   description:
-    "Resize SSC, RRB, UPSC, IBPS, NEET & PAN photos, signatures & marksheet PDFs to exact KB & DPI in your browser. 100% free, private, zero upload.",
-  keywords: [
-    "examdoc",
-    "ssc signature resize 6cm x 2cm",
-    "ssc photo maker 20kb to 50kb",
-    "rrb signature resize 30kb to 70kb",
-    "upsc photo resize 75% face with name and date",
-    "doc scanner online for pc and mobile",
-    "passport size photo maker 4x6",
-    "marksheet pdf size reducer under 100kb",
-    "aadhaar front back merge pdf under 100kb"
-  ],
-  alternates: {
-    canonical: "https://www.examdoc.in/"
-  },
+    "Free 100% private PDF resizer (<100KB), merge & split PDF, online doc scanner, SSC photo resizer (20–50KB) & signature resizer (10–20KB) in your browser.",
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://www.examdoc.in/",
-    siteName: "ExamDoc",
-    title: "ExamDoc — Free Govt Exam Photo, Signature & Doc Scanner",
-    description:
-      "Resize SSC, RRB, UPSC, IBPS, NEET & PAN photos, signatures & marksheet PDFs to exact KB & DPI in your browser. 100% free, private, zero upload."
+    siteName: "ExamDoc"
   },
   twitter: {
-    card: "summary_large_image",
-    title: "ExamDoc — Free Govt Exam Photo, Signature & Doc Scanner",
-    description:
-      "Resize SSC, RRB, UPSC, IBPS, NEET & PAN photos, signatures & marksheet PDFs to exact KB & DPI in your browser. 100% free, private, zero upload."
+    card: "summary_large_image"
   },
   robots: {
     index: true,
-    follow: true
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
   }
 };
 

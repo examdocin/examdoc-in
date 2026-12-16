@@ -2,15 +2,14 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
-    "ExamDoc Privacy Policy — every photo, signature, Aadhaar, PAN, and marksheet is processed 100% locally in your browser with zero server uploads.",
-  alternates: {
-    canonical: "https://www.examdoc.in/privacy-policy"
-  }
-};
+    "ExamDoc Privacy Policy — every photo, signature, Aadhaar, PAN, and PDF is processed 100% locally in your browser with zero server uploads.",
+  path: "/privacy-policy"
+});
 
 export default function PrivacyPolicyPage() {
   return (

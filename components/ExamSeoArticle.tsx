@@ -20,14 +20,19 @@ interface ExamSeoArticleProps {
   exam: ExamPreset;
   canonicalUrl: string;
   isHomePage?: boolean;
+  compactCollapsed?: boolean;
+  collapsedTitle?: string;
 }
 
 export default function ExamSeoArticle({
   exam,
   canonicalUrl,
-  isHomePage = false
+  isHomePage = false,
+  compactCollapsed = false,
+  collapsedTitle
 }: ExamSeoArticleProps) {
-  const relatedExams = isHomePage ? [] : getRelatedExams(exam, 6);
+  const relatedExams =
+    isHomePage || compactCollapsed ? [] : getRelatedExams(exam, 6);
 
   const webAppNode = {
     "@type": ["WebApplication", "SoftwareApplication"],
@@ -56,7 +61,7 @@ export default function ExamSeoArticle({
       "Exact KB File Size Control & Safe JPEG KB Booster",
       "Name & Date of Photo (DOP) Plaque & 75%/80% Face Coverage Guide",
       "Paper Whitener for Gray Mobile Signatures, Thumbs & Declarations",
-      "Auto-Crop Document Scanner & Marksheet/Aadhaar PDF Compressor (<100KB)"
+      "Auto-Crop Document Scanner & Client-Side PDF Resizer, Merge & Split (<100KB)"
     ]
   };
 
@@ -109,7 +114,7 @@ export default function ExamSeoArticle({
             "@type": "ListItem",
             position: 2,
             name: exam.category,
-            item: "https://www.examdoc.in/#all-exams"
+            item: "https://www.examdoc.in/all-exams"
           },
           {
             "@type": "ListItem",
@@ -131,14 +136,8 @@ export default function ExamSeoArticle({
     ]
   };
 
-  return (
-    <article className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
-      {/* Unified JSON-LD @graph (SoftwareApplication/WebApplication, BreadcrumbList, HowTo, FAQPage) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }}
-      />
-
+  const articleSections = (
+    <div className="space-y-6 sm:space-y-8">
       {/* Optional Copy-Paste AI Prompt Templates (e.g., /passport-photo-chatgpt-prompt) */}
       {exam.promptTemplates && exam.promptTemplates.length > 0 && (
         <PromptCopyCards prompts={exam.promptTemplates} />
@@ -380,7 +379,7 @@ export default function ExamSeoArticle({
               </h2>
             </div>
             <Link
-              href="/#all-exams"
+              href="/all-exams"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#2864E8] hover:underline min-h-[36px]"
             >
               <span>Browse All Tools</span>
@@ -413,6 +412,57 @@ export default function ExamSeoArticle({
             ))}
           </div>
         </section>
+      )}
+    </div>
+  );
+
+  return (
+    <article
+      className={`max-w-7xl mx-auto px-4 sm:px-6 ${
+        compactCollapsed ? "pt-1 pb-6 space-y-3" : "py-6 sm:py-8 space-y-6 sm:space-y-8"
+      }`}
+    >
+      {/* Unified JSON-LD @graph (SoftwareApplication/WebApplication, BreadcrumbList, HowTo, FAQPage) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaGraph) }}
+      />
+
+      {compactCollapsed ? (
+        <div className="space-y-3">
+          <details className="group bg-white rounded-[16px] border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+            <summary className="min-h-[52px] px-4 sm:px-5 py-3 cursor-pointer list-none flex items-center justify-between gap-3 hover:bg-[#F5F7FA]/70 transition">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <BookOpen className="w-4 h-4 text-[#2864E8] shrink-0" />
+                <span className="text-xs sm:text-sm font-bold text-[#0F172A] truncate">
+                  {collapsedTitle || `${exam.shortName} — Official Specs, Steps & FAQs`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F7FA] border border-[#E2E8F0] text-[#64748B]">
+                  Tap to view guide
+                </span>
+                <ChevronDown className="w-4 h-4 text-[#64748B] transition-transform group-open:rotate-180 shrink-0" />
+              </div>
+            </summary>
+            <div className="p-4 sm:p-5 pt-2 border-t border-[#E2E8F0] bg-[#F5F7FA]/50">
+              {articleSections}
+            </div>
+          </details>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#64748B]">
+            <span>Looking for a specific SSC, RRB, IBPS, UPSC, NEET, PAN, or State PSC portal?</span>
+            <Link
+              href="/all-exams"
+              className="inline-flex items-center gap-1 font-semibold text-[#2864E8] hover:underline"
+            >
+              <span>Browse All Exam Tools</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          </div>
+        </div>
+      ) : (
+        articleSections
       )}
     </article>
   );

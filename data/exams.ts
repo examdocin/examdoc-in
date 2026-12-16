@@ -6,9 +6,11 @@ import {
   ExamPromptTemplate,
   ExamGuideSection,
   ExamPreset,
-  ExamSpec
+  ExamSpec,
+  ExamToolMeta
 } from "./examTypes";
 import { EXTRA_EXAMS } from "./extraExams";
+import { OFFICIAL_DECLARATIONS } from "./examDeclarations";
 
 export type {
   ToolTabId,
@@ -18,34 +20,11 @@ export type {
   ExamPromptTemplate,
   ExamGuideSection,
   ExamPreset,
-  ExamSpec
+  ExamSpec,
+  ExamToolMeta
 };
 
-export const OFFICIAL_DECLARATIONS: Record<
-  string,
-  { title: string; authority: string; text: string }
-> = {
-  IBPS: {
-    title: "IBPS PO / Clerk / SO / RRB Official Hand-Written Declaration",
-    authority: "Institute of Banking Personnel Selection (ibps.in)",
-    text: `I, _______ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.`
-  },
-  SBI: {
-    title: "SBI PO / SBI Clerk (Junior Associates) Official Declaration",
-    authority: "State Bank of India (sbi.co.in)",
-    text: `I, _______ (Name of the candidate), Date of Birth ______ hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required. The signature, photograph and left-hand thumb impression is of mine.`
-  },
-  RBI: {
-    title: "RBI Grade B / RBI Assistant Hand-Written Declaration",
-    authority: "Reserve Bank of India (rbi.org.in)",
-    text: `I, _______ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.`
-  },
-  NABARD: {
-    title: "NABARD Grade A / B & LIC AAO Hand-Written Declaration",
-    authority: "NABARD / LIC India",
-    text: `I, _______ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.`
-  }
-};
+export { OFFICIAL_DECLARATIONS };
 
 const BASE_EXAMS: ExamPreset[] = [
   // 1. SSC CGL / CHSL / GD / MTS Photo 20-50KB
@@ -53,9 +32,9 @@ const BASE_EXAMS: ExamPreset[] = [
     slug: "ssc-cgl-photo-resizer-20kb-to-50kb",
     shortName: "SSC CGL / GD Photo (20-50KB)",
     title: "SSC CGL, CHSL, GD & MTS Photo Maker (20KB-50KB, 3.5x4.5cm, Name & Date)",
-    metaTitle: "SSC Photo Maker 20–50KB with Name & Date (2026)",
+    metaTitle: "SSC Photo Resizer 20–50KB with Name & Date (2026)",
     metaDescription:
-      "Resize SSC CGL, CHSL, GD, MTS passport photo to exact 20KB-50KB (275x354 px / 3.5x4.5 cm, 200 DPI) with optional Name & Date of Photo (DOP) plaque and SSC Live Webcam.",
+      "Free SSC photo resizer for CGL, CHSL, GD & MTS: resize passport photo to exact 20KB-50KB (275x354 px / 3.5x4.5 cm, 200 DPI) with Name & Date plaque and Live Webcam.",
     h1: "SSC CGL, CHSL, GD & MTS Photo Maker (20KB to 50KB) with Name & Date",
     subtitle:
       "100% Compliant with ssc.gov.in OTR & Application Portal. Converts WhatsApp WebP/PNG/JPG to baseline 0xFFD8FFE0 JPG with 200 DPI JFIF header, 80% face oval, and Name/DOP plaque.",
@@ -80,6 +59,7 @@ const BASE_EXAMS: ExamPreset[] = [
       "No cap, no dark glasses, and zero lens glare/reflection on spectacles."
     ],
     keywords: [
+      "ssc photo resizer",
       "ssc photo maker 20kb to 50kb with name and date",
       "ssc cgl photo size 3.5x4.5 cm in pixels",
       "ssc gd photo resizer 20kb to 50kb online",
@@ -182,9 +162,9 @@ const BASE_EXAMS: ExamPreset[] = [
     slug: "ssc-signature-resizer-10kb-to-20kb",
     shortName: "SSC Signature (10-20KB)",
     title: "SSC Signature Resize 6cm x 2cm & 4cm x 2cm (10–20KB, Pure White Paper)",
-    metaTitle: "SSC Signature Resize 6cm x 2cm (10–20KB, 2026)",
+    metaTitle: "SSC Signature Resizer 10–20KB (6×2cm & 4×2cm, 2026)",
     metaDescription:
-      "Crop & resize SSC signature to 6cm x 2cm (472x157 px) or 4cm x 2cm (315x157 px, 10–20KB, 200 DPI) online free. Auto white background for CGL, CHSL, GD & MTS.",
+      "Free SSC signature resizer: crop & resize SSC signature to 6cm x 2cm (472x157 px) or 4cm x 2cm (315x157 px, 10–20KB, 200 DPI) with auto white paper background.",
     h1: "SSC Signature Resize 6cm × 2cm & 4cm × 2cm (10–20KB) Online",
     subtitle:
       "Turns dark or shadowed smartphone photos of notebook signatures into crisp pure-white (#FFFFFF) 6cm × 2cm or 4cm × 2cm JPEGs strictly locked between 10KB and 20KB.",
@@ -1653,9 +1633,9 @@ const BASE_EXAMS: ExamPreset[] = [
     slug: "online-document-scanner-auto-crop-pdf",
     shortName: "AI Doc Scanner (Auto-Crop)",
     title: "Online Document Scanner — Auto Edge Crop, Magic Color & PDF Under 100KB",
-    metaTitle: "Doc Scanner Online Free — Auto Crop to PDF",
+    metaTitle: "Doc Scan & Online Document Scanner — Auto Crop to PDF",
     metaDescription:
-      "Free CamScanner-grade online document scanner in your browser. Auto-detect 4 corners, flatten perspective, remove mobile shadows with Magic Color, and export PDF under 100KB/300KB.",
+      "Free online doc scan & AI document scanner in your browser. Auto-detect 4 corners, flatten perspective, remove mobile shadows with Magic Color, and export PDF <100KB.",
     h1: "Online Document Scanner — Auto Edge Crop, Magic Color & Exact-KB PDF",
     subtitle:
       "Turn tilted, shadowed phone camera photos of certificates and forms into flat, studio-white scans using 4-point perspective homography and Magic Color illumination leveling.",
@@ -1680,6 +1660,8 @@ const BASE_EXAMS: ExamPreset[] = [
       "Scan up to 10 pages and export directly to a single PDF under 100 KB, 200 KB, or 300 KB."
     ],
     keywords: [
+      "doc scan",
+      "doc scanner",
       "online document scanner auto crop pdf",
       "camscanner online free no watermark",
       "remove shadow from document photo online",
@@ -2000,4 +1982,28 @@ export function getRelatedExams(exam: ExamPreset, limit = 6): ExamPreset[] {
   }
 
   return results;
+}
+
+export function getExamToolMetas(allowedTabs?: ToolTabId[]): ExamToolMeta[] {
+  const source =
+    allowedTabs && allowedTabs.length > 0
+      ? EXAMS.filter((exam) => exam.presets.some((p) => allowedTabs.includes(p.tab)))
+      : EXAMS;
+
+  return source.map((exam) => ({
+    slug: exam.slug,
+    shortName: exam.shortName,
+    title: exam.title,
+    conductingBody: exam.conductingBody,
+    category: exam.category,
+    defaultTab: exam.defaultTab,
+    widthPx: exam.widthPx,
+    heightPx: exam.heightPx,
+    minKB: exam.minKB,
+    maxKB: exam.maxKB,
+    dpi: exam.dpi,
+    format: exam.format,
+    presets: exam.presets,
+    keywords: exam.keywords
+  }));
 }

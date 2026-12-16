@@ -155,6 +155,14 @@ export default function DocumentScannerStudio({
 }: DocumentScannerStudioProps) {
   const [workflowMode, setWorkflowMode] = useState<ScannerWorkflowMode>(initialMode);
   const [targetBudget, setTargetBudget] = useState<TargetKbBudget>(initialBudget);
+
+  useEffect(() => {
+    setWorkflowMode(initialMode);
+  }, [initialMode]);
+
+  useEffect(() => {
+    setTargetBudget(initialBudget);
+  }, [initialBudget]);
   const [pages, setPages] = useState<ScannedPageRecord[]>([]);
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
@@ -201,7 +209,8 @@ export default function DocumentScannerStudio({
           src.imageData,
           detectedQuad,
           aspect,
-          { filter: "magic", brightness: 0, contrast: 0 }
+          { filter: "magic", brightness: 0, contrast: 0 },
+          1200
         );
         const { image, dataUrl } = await imageDataToHtmlImage(filteredImageData);
         if (!mounted) return;

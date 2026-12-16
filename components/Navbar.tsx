@@ -1,26 +1,56 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { ShieldCheck, Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: "Photo Maker", href: "/ssc-cgl-photo-resizer-20kb-to-50kb" },
-  { label: "Sign & Thumb", href: "/ssc-signature-resizer-10kb-to-20kb" },
-  { label: "Doc Scanner", href: "/online-document-scanner-auto-crop-pdf" },
-  { label: "PDF <100KB", href: "/marksheet-pdf-size-reducer-under-100kb-200kb" },
-  { label: "All Exams", href: "/#all-exams" }
+  { label: "Photo Maker", href: "/photo-maker" },
+  { label: "Sign & Thumb", href: "/sign-and-thumb" },
+  { label: "Doc Scanner", href: "/doc-scanner" },
+  { label: "PDF <100KB", href: "/pdf-compressor" },
+  { label: "All Exams", href: "/all-exams" }
 ];
+
+function isNavItemActive(pathname: string, href: string): boolean {
+  if (href === "/photo-maker") {
+    return pathname === "/" || pathname === "/photo-maker";
+  }
+  if (href === "/pdf-compressor") {
+    return (
+      pathname === "/pdf-compressor" ||
+      pathname === "/merge-pdf" ||
+      pathname === "/split-pdf"
+    );
+  }
+  return pathname === href;
+}
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // Warm all 5 primary tool routes once idle so menu clicks open instantly
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      NAV_LINKS.forEach((item) => {
+        if (!isNavItemActive(pathname, item.href)) {
+          router.prefetch(item.href);
+        }
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [pathname, router]);
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
         {/* Left: Clean ExamDoc Brand */}
         <Link
           href="/"
+          aria-label="ExamDoc"
           onClick={() => setMobileMenuOpen(false)}
           className="flex items-center shrink-0 min-h-[44px]"
         >
@@ -29,20 +59,30 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Center (Desktop md+): Clean Navigation Links */}
+        {/* Center (Desktop md+): Curved Pill Box Containing Clickable Navigation Menu */}
         <nav
           aria-label="Main Navigation"
-          className="hidden md:flex items-center gap-1"
+          className="hidden md:flex items-center gap-0.5 lg:gap-1 p-1 rounded-full bg-[#F5F7FA] border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
         >
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="inline-flex items-center px-3 min-h-[40px] rounded-[12px] text-sm font-semibold text-[#64748B] hover:text-[#2864E8] hover:bg-[#F5F7FA] whitespace-nowrap transition"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = isNavItemActive(pathname, item.href);
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                prefetch
+                onMouseEnter={() => router.prefetch(item.href)}
+                aria-current={isActive ? "page" : undefined}
+                className={`inline-flex items-center justify-center px-2.5 lg:px-3.5 min-h-[36px] rounded-full text-[13px] lg:text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2864E8]/40 ${
+                  isActive
+                    ? "bg-[#2864E8] text-white shadow-[0_1px_3px_rgba(40,100,232,0.28)]"
+                    : "text-[#475569] hover:text-[#2864E8] hover:bg-white hover:shadow-[0_1px_3px_rgba(15,23,42,0.08)]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Right: Compact Private Indicator + Mobile Menu Button */}
@@ -71,16 +111,26 @@ export default function Navbar() {
           aria-label="Mobile Navigation"
           className="md:hidden bg-white border-b border-[#E2E8F0] px-4 py-3 space-y-1 shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
         >
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center px-3.5 min-h-[44px] rounded-[12px] text-sm font-semibold text-[#0F172A] hover:bg-[#F5F7FA] hover:text-[#2864E8] transition"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = isNavItemActive(pathname, item.href);
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                prefetch
+                onMouseEnter={() => router.prefetch(item.href)}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center px-3.5 min-h-[44px] rounded-[12px] text-sm font-semibold transition ${
+                  isActive
+                    ? "bg-[#2864E8]/10 text-[#2864E8]"
+                    : "text-[#0F172A] hover:bg-[#F5F7FA] hover:text-[#2864E8]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       )}
     </header>
